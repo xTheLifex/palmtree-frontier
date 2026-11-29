@@ -46,6 +46,7 @@ public sealed partial class GraphicsTab : Control
 
         var lobbyTransparent = Control.AddOptionCheckBox(PSCVars.LobbyMenuTransparent, LobbyMenuTransparentCheckBox);
         Control.AddOptionCheckBox(PSCVars.LobbyMenuBlur, LobbyMenuBlurCheckBox);
+        Control.AddOptionCheckBox(PSCVars.LobbyShellMap, LobbyShellMapCheckBox);
 
         Control.AddOptionDropDown(
             CCVars.ViewportScalingFilterMode,

@@ -43,6 +43,7 @@ namespace Content.Client.Lobby.UI
         private int _chatWidth = 650;
         private bool _menuTransparent = true;
         private bool _menuBlur = true;
+        private bool _shellMapActive;
 
         private string? _menuBackground;
         private string? _menuBackgroundNext;
@@ -91,12 +92,64 @@ namespace Content.Client.Lobby.UI
 
             MainMenuPanel.OnResized += OnMenuLayoutChanged;
             Background.OnResized += OnMenuLayoutChanged;
+            ShellMapViewport.OnResized += UpdateShellMapViewportSize;
+
+            LayoutContainer.SetAnchorPreset(ShellMapViewport, LayoutPreset.Wide);
+            LayoutContainer.SetAnchorPreset(ShellMapFade, LayoutPreset.Wide);
         }
 
         protected override void UIScaleChanged()
         {
             base.UIScaleChanged();
             RebuildMenuBackdrop(force: true);
+            UpdateShellMapViewportSize();
+        }
+
+        /// <summary>
+        /// Palmtree: switches between the static lobby background and the live shell-map viewport.
+        /// The menu stays translucent either way; the CPU blur is only valid for the static image.
+        /// </summary>
+        public void SetShellMapActive(bool active)
+        {
+            if (_shellMapActive == active)
+                return;
+
+            _shellMapActive = active;
+            ShellMapViewport.Visible = active;
+            Background.Visible = !active;
+            BackgroundFade.Visible = !active;
+
+            if (!active)
+            {
+                ShellMapViewport.Eye = null;
+                ShellMapFade.Visible = false;
+                ShellMapFade.Modulate = Color.White;
+            }
+            else
+            {
+                UpdateShellMapViewportSize();
+            }
+
+            RebuildMenuBackdrop(force: true);
+        }
+
+        public void SetShellMapEye(IEye? eye)
+        {
+            ShellMapViewport.Eye = eye;
+        }
+
+        public void SetShellMapFade(float alpha)
+        {
+            var clamped = Math.Clamp(alpha, 0f, 1f);
+            ShellMapFade.Modulate = new Color(1f, 1f, 1f, clamped);
+            ShellMapFade.Visible = _shellMapActive && clamped > 0.001f;
+        }
+
+        private void UpdateShellMapViewportSize()
+        {
+            var size = ShellMapViewport.PixelSize;
+            if (size.X > 0 && size.Y > 0)
+                ShellMapViewport.ViewportSize = size;
         }
 
         private void OnMenuLayoutChanged()
@@ -248,6 +301,7 @@ namespace Content.Client.Lobby.UI
 
             if (!MainMenuPanel.BackdropEnabled
                 || !MainMenuPanel.Visible
+                || _shellMapActive
                 || panelSize.X <= 0
                 || panelSize.Y <= 0
                 || backgroundSize.X <= 0

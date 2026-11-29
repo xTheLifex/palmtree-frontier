@@ -28,6 +28,9 @@
                 <CheckBox Name="LobbyMenuBlurCheckBox"
                           Text="{Loc 'ui-options-lobby-menu-blur'}"
                           ToolTip="{Loc 'ui-options-lobby-menu-blur-tooltip'}" />
+                <CheckBox Name="LobbyShellMapCheckBox"
+                          Text="{Loc 'ui-options-lobby-shell-map'}"
+                          ToolTip="{Loc 'ui-options-lobby-shell-map-tooltip'}" />
                 <CheckBox Name="ViewportStretchCheckBox" Text="{Loc 'ui-options-vp-stretch'}" />
                 <ui:OptionSlider Name="ViewportScaleSlider" Title="{Loc ui-options-vp-scale}" />
                 <ui:OptionSlider Name="ViewportWidthSlider" Title="{Loc ui-options-vp-width}" />

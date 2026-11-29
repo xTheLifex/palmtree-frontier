@@ -54,7 +54,8 @@ If you only want to make a simple variant of an existing item:
 3. Copy the prototype.
 4. Change its `id`, `name`, and `description`.
 5. Change one or two component settings.
-6. Save the file, restart the server and client, and spawn it with `spawn YourNewID`.
+6. Save the file. A debug/Tools server hot-reloads prototypes, so you can spawn it with
+   `spawn YourNewID` without restarting; a release build needs a restart.
 
 A complete safe example is in [Part 10](#part-10--a-full-walkthrough-a-new-soda). The rest of this
 guide explains why each line works, so you can fix problems instead of guessing.
@@ -119,8 +120,8 @@ This means:
   as it ends in `.yml`.
 - The **ID** is what matters to the game. Two prototypes of the same kind cannot share an ID.
 - A file can contain one prototype or many. The `- type:` line starts each one.
-- Changes are read at startup. After editing, restart the server (and usually the client) before
-  testing.
+- Debug/Tools builds hot-reload prototypes: save the `.yml` and the running game picks it up. A
+  release build reads prototypes only at startup, so restart the server (and usually the client).
 
 > **`.yml` only.** Files ending in `.yaml` are ignored by the prototype loader. Use `.yml`.
 
@@ -2808,7 +2809,8 @@ Why this is safe:
 
 ## Step 4: Test it
 
-Save the file. Restart your development server and client. Then:
+Save the file. A debug/Tools development server hot-reloads prototypes; if you are on a release
+build, restart the server and client. Then:
 
 1. If you have admin permissions, press **F7** → **Adminbus** → **Spawn Entities**.
 2. Search for `palmtree` or `PSPalmtreeColaCan`.
@@ -2892,13 +2894,14 @@ set up. The exact commands are in [Part 11](#part-11--testing-and-validation).
 Every prototype change should be tested in-game. The fastest loop is:
 
 1. Edit the `.yml` file.
-2. Restart the server and client.
+2. Save it. Debug/Tools builds hot-reload prototypes and `.rsi` changes; release builds need a
+   server/client restart.
 3. Use the admin spawn menu or `spawn <ID>`.
 4. Check the item's appearance, name, description, and behaviour.
 5. Fix one problem at a time.
 
-If you are only changing a sprite or description, you still need to restart to see the change.
-Prototypes are loaded at startup, not every time you open a menu.
+Debug/Tools builds also reload `.rsi` PNG/meta changes, so sprite and description edits show up
+without a restart.
 
 ## 11.2 What to check
 
@@ -2985,17 +2988,17 @@ Do not be afraid to ask for help with these commands. They are developer tools, 
 
 ## 11.5 Reloading without a full restart
 
-A normal server reads prototypes at startup. Some development builds can hot-reload prototype
-files, but that is a developer convenience, not something to rely on. If your change does not show
-up:
+Palmtree is normally developed with a **debug/Tools build**, and those builds hot-reload content:
+saving a prototype `.yml` or changing a `.rsi` (PNG or `meta.json`) is picked up by the running
+game. That is the normal mapping/content loop; do not restart for YAML or sprite-only changes.
 
-1. Save the file.
-2. Restart the server.
-3. Restart the client.
-4. Rejoin.
+Caveats:
 
-If it still does not show up, check that you edited the file inside `Resources/Prototypes/` and not
-a copy somewhere else.
+- C# changes still need a rebuild and restart.
+- If a YAML edit is invalid, the server logs a prototype error and keeps the old prototype; fix the
+  error and save again.
+- If a change does not appear, check that you edited the file under `Resources/Prototypes/` or
+  `Resources/Textures/` and not a copy, then restart as a fallback.
 
 ---
 
@@ -3010,7 +3013,8 @@ Check, in this order:
 3. **Is the file in the right place?** It must be under `Resources/Prototypes/` and end in `.yml`.
 4. **Did the file load?** Check the server console for YAML errors.
 5. **Is the ID unique?** A duplicate ID can prevent the prototype from loading.
-6. **Did you restart?** Prototypes are read at startup.
+6. **Did it reload?** Debug/Tools builds hot-reload prototypes on save; release builds read them at
+   startup and need a restart. Check the server console for a YAML error either way.
 7. **Are you searching for the right thing?** The spawn menu searches the name, ID, and suffix.
 8. **Was it intentionally disabled?** Some upstream prototypes are made abstract by
    `Resources/IgnoredPrototypes/ignoredPrototypes.yml`. Do not remove entries from that file to
@@ -3109,7 +3113,7 @@ vendor, cargo product, loot table, construction graph, loadout, map, or store.
 | Server says duplicate ID | Same ID already exists | Choose a unique ID |
 | Server says unknown component | Typo/case/invented component | Copy the exact name from a working prototype |
 | Server says field not found | Typo or wrong indentation | Check the line above the reported line |
-| Changes don't show | Server/client not restarted | Restart both |
+| Changes don't show | Invalid YAML, or a release build that was not restarted | Check the console; debug/Tools hot-reloads, release needs both restarted |
 | Works for admin, not players | Not added to a source | Add it to a vendor/cargo/loot/recipe/map |
 
 ---
@@ -3449,7 +3453,8 @@ Use these files as references. They are working, existing prototypes.
 
 Prototypes look like code, but they are really a set of recipes. Start from something that works,
 change one thing, test it, and repeat. The most common beginner mistakes are indentation, a
-misspelled component name, and forgetting to restart the server. If you can check those three
-things, you can fix most problems yourself.
+misspelled component name, and forgetting that a release build only reads prototypes at startup
+(debug/Tools builds hot-reload them). If you can check those three things, you can fix most
+problems yourself.
 
 When in doubt, copy a working example and change less than you think you need to.

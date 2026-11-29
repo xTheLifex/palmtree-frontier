@@ -1,0 +1,36 @@
+# Palmtree: shell-map NPC goals. Combat branches come first so NPCs stop to fight on the way,
+# then resume moving to their assigned goal when no target is visible.
+- type: htnCompound
+  id: ShellMapHumanoidGoalCompound
+  branches:
+    - tasks:
+        - !type:HTNCompoundTask
+          task: RangedCombatCompound
+    - tasks:
+        - !type:HTNCompoundTask
+          task: MeleeCombatCompound
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:ShellMapPickGoalOperator
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+    - tasks:
+        - !type:HTNCompoundTask
+          task: IdleCompound
+
+- type: htnCompound
+  id: ShellMapXenoGoalCompound
+  branches:
+    - tasks:
+        - !type:HTNCompoundTask
+          task: MeleeCombatCompound
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:ShellMapPickGoalOperator
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+    - tasks:
+        - !type:HTNCompoundTask
+          task: IdleCompound

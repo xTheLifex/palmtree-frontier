@@ -142,4 +142,23 @@ public sealed partial class PSCVars
     /// </summary>
     public static readonly CVarDef<bool> LobbyMenuBlur =
         CVarDef.Create("ps.lobby_menu_blur", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Palmtree: client opt-in for the live lobby shell map. The server must also have it enabled.
+    /// </summary>
+    public static readonly CVarDef<bool> LobbyShellMap =
+        CVarDef.Create("ps.lobby_shell_map", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Palmtree: server-side live lobby shell map. When enabled, a separate map is loaded and shown
+    /// behind the lobby UI through a hidden camera.
+    /// </summary>
+    public static readonly CVarDef<bool> LobbyShellMapEnabled =
+        CVarDef.Create("game.lobby_shell_map", true, CVar.SERVER | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Palmtree: map file used for the live lobby shell map. Save the prepared map here.
+    /// </summary>
+    public static readonly CVarDef<string> LobbyShellMapPath =
+        CVarDef.Create("game.lobby_shell_map_path", "/Maps/_PS/Lobby/lobby_shell.yml", CVar.SERVER | CVar.ARCHIVE);
 }

@@ -1,0 +1,12 @@
+- type: entity
+  id: ShellMapAirlock
+  parent: Airlock
+  name: shell map airlock
+  description: An airlock with no access checks, used in the lobby shell map.
+  components:
+  - type: AccessReader
+    enabled: false
+  - type: ApcPowerReceiver
+    needsPower: false
+  - type: Airlock
+    autoClose: false
