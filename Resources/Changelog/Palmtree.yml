@@ -2429,3 +2429,11 @@ Entries:
   time: '2026-11-28T18:12:14.0000000+00:00'
   url: >-
     https://github.com/xTheLifex/palmtree-frontier/commit/f7791c36a15b807dcc4e9cb11077de583cadae34
+- author: xTheLifex
+  changes:
+    - type: Add
+      message: Added a live shell map background to the lobby.
+  id: 90165
+  time: '2026-11-29T21:35:24.0000000+00:00'
+  url: >-
+    https://github.com/xTheLifex/palmtree-frontier/commit/a1ee6fa4bf94294373b9e1c2b3577aad6585ee94
