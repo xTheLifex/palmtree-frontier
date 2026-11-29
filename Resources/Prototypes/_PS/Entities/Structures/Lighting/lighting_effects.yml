@@ -2,19 +2,21 @@
 # The fixture owns the effect and still spawns its normal bulb; the bulb supplies the light's color.
 # Rave variants pulse 100% -> 0% -> 100%; a screwdriver cycles the period through 0.5s, 1s and 2s.
 # Always-powered variants work without APC power and still contain a replaceable bulb.
+# Suffixes end with the base fixture's color/type, e.g. "Rave, Cyan" or "Flickering, LED", so the
+# spawn menu matches the non-effect variants. Default warm-white fixtures use "Warm White".
 
 # Poweredlight
 - type: entity
   parent: Poweredlight
   id: PoweredlightFlickering
-  suffix: Flickering
+  suffix: Flickering, Warm White
   components:
   - type: FlickeringLight
 
 - type: entity
   parent: Poweredlight
   id: PoweredlightRave
-  suffix: Rave
+  suffix: Rave, Warm White
   components:
   - type: RaveLight
     maxEnergy: 0.8
@@ -22,7 +24,7 @@
 - type: entity
   parent: PoweredlightFlickering
   id: AlwaysPoweredlightFlickering
-  suffix: Always Powered, Flickering
+  suffix: Always Powered, Flickering, Warm White
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -30,7 +32,7 @@
 - type: entity
   parent: PoweredlightRave
   id: AlwaysPoweredlightRave
-  suffix: Always Powered, Rave
+  suffix: Always Powered, Rave, Warm White
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -39,14 +41,14 @@
 - type: entity
   parent: PoweredlightLED
   id: PoweredlightLEDFlickering
-  suffix: Flickering
+  suffix: Flickering, LED
   components:
   - type: FlickeringLight
 
 - type: entity
   parent: PoweredlightLED
   id: PoweredlightLEDRave
-  suffix: Rave
+  suffix: Rave, LED
   components:
   - type: RaveLight
     maxEnergy: 1
@@ -54,7 +56,7 @@
 - type: entity
   parent: PoweredlightLEDFlickering
   id: AlwaysPoweredLightLEDFlickering
-  suffix: Always Powered, Flickering
+  suffix: Always Powered, Flickering, LED
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -62,7 +64,7 @@
 - type: entity
   parent: PoweredlightLEDRave
   id: AlwaysPoweredLightLEDRave
-  suffix: Always Powered, Rave
+  suffix: Always Powered, Rave, LED
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -71,14 +73,14 @@
 - type: entity
   parent: PoweredlightExterior
   id: PoweredlightExteriorFlickering
-  suffix: Flickering
+  suffix: Flickering, Exterior
   components:
   - type: FlickeringLight
 
 - type: entity
   parent: PoweredlightExterior
   id: PoweredlightExteriorRave
-  suffix: Rave
+  suffix: Rave, Exterior
   components:
   - type: RaveLight
     maxEnergy: 4.5
@@ -86,7 +88,7 @@
 - type: entity
   parent: PoweredlightExteriorFlickering
   id: AlwaysPoweredLightExteriorFlickering
-  suffix: Always Powered, Flickering
+  suffix: Always Powered, Flickering, Exterior
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -94,7 +96,7 @@
 - type: entity
   parent: PoweredlightExteriorRave
   id: AlwaysPoweredLightExteriorRave
-  suffix: Always Powered, Rave
+  suffix: Always Powered, Rave, Exterior
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -103,14 +105,14 @@
 - type: entity
   parent: PoweredlightSodium
   id: PoweredlightSodiumFlickering
-  suffix: Flickering
+  suffix: Flickering, Sodium
   components:
   - type: FlickeringLight
 
 - type: entity
   parent: PoweredlightSodium
   id: PoweredlightSodiumRave
-  suffix: Rave
+  suffix: Rave, Sodium
   components:
   - type: RaveLight
     maxEnergy: 4
@@ -118,7 +120,7 @@
 - type: entity
   parent: PoweredlightSodiumFlickering
   id: AlwaysPoweredLightSodiumFlickering
-  suffix: Always Powered, Flickering
+  suffix: Always Powered, Flickering, Sodium
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -126,7 +128,7 @@
 - type: entity
   parent: PoweredlightSodiumRave
   id: AlwaysPoweredLightSodiumRave
-  suffix: Always Powered, Rave
+  suffix: Always Powered, Rave, Sodium
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -135,14 +137,14 @@
 - type: entity
   parent: PoweredSmallLight
   id: PoweredSmallLightFlickering
-  suffix: Flickering
+  suffix: Flickering, Warm White
   components:
   - type: FlickeringLight
 
 - type: entity
   parent: PoweredSmallLight
   id: PoweredSmallLightRave
-  suffix: Rave
+  suffix: Rave, Warm White
   components:
   - type: RaveLight
     maxEnergy: 1
@@ -150,7 +152,7 @@
 - type: entity
   parent: PoweredSmallLightFlickering
   id: AlwaysPoweredSmallLightFlickering
-  suffix: Always Powered, Flickering
+  suffix: Always Powered, Flickering, Warm White
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -158,7 +160,7 @@
 - type: entity
   parent: PoweredSmallLightRave
   id: AlwaysPoweredSmallLightRave
-  suffix: Always Powered, Rave
+  suffix: Always Powered, Rave, Warm White
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -167,14 +169,14 @@
 - type: entity
   parent: PoweredLEDSmallLight
   id: PoweredLEDSmallLightFlickering
-  suffix: Flickering
+  suffix: Flickering, LED
   components:
   - type: FlickeringLight
 
 - type: entity
   parent: PoweredLEDSmallLight
   id: PoweredLEDSmallLightRave
-  suffix: Rave
+  suffix: Rave, LED
   components:
   - type: RaveLight
     maxEnergy: 1
@@ -182,7 +184,7 @@
 - type: entity
   parent: PoweredLEDSmallLightFlickering
   id: AlwaysPoweredLEDSmallLightFlickering
-  suffix: Always Powered, Flickering
+  suffix: Always Powered, Flickering, LED
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -190,7 +192,7 @@
 - type: entity
   parent: PoweredLEDSmallLightRave
   id: AlwaysPoweredLEDSmallLightRave
-  suffix: Always Powered, Rave
+  suffix: Always Powered, Rave, LED
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -199,14 +201,14 @@
 - type: entity
   parent: PoweredDimSmallLight
   id: PoweredDimSmallLightFlickering
-  suffix: Flickering
+  suffix: Flickering, Dim
   components:
   - type: FlickeringLight
 
 - type: entity
   parent: PoweredDimSmallLight
   id: PoweredDimSmallLightRave
-  suffix: Rave
+  suffix: Rave, Dim
   components:
   - type: RaveLight
     maxEnergy: 0.5
@@ -214,7 +216,7 @@
 - type: entity
   parent: PoweredDimSmallLightFlickering
   id: AlwaysPoweredDimSmallLightFlickering
-  suffix: Always Powered, Flickering
+  suffix: Always Powered, Flickering, Dim
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -222,7 +224,7 @@
 - type: entity
   parent: PoweredDimSmallLightRave
   id: AlwaysPoweredDimSmallLightRave
-  suffix: Always Powered, Rave
+  suffix: Always Powered, Rave, Dim
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -231,14 +233,14 @@
 - type: entity
   parent: PoweredWarmSmallLight
   id: PoweredWarmSmallLightFlickering
-  suffix: Flickering
+  suffix: Flickering, Warm
   components:
   - type: FlickeringLight
 
 - type: entity
   parent: PoweredWarmSmallLight
   id: PoweredWarmSmallLightRave
-  suffix: Rave
+  suffix: Rave, Warm
   components:
   - type: RaveLight
     maxEnergy: 1
@@ -246,7 +248,7 @@
 - type: entity
   parent: PoweredWarmSmallLightFlickering
   id: AlwaysPoweredWarmSmallLightFlickering
-  suffix: Always Powered, Flickering
+  suffix: Always Powered, Flickering, Warm
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -254,7 +256,7 @@
 - type: entity
   parent: PoweredWarmSmallLightRave
   id: AlwaysPoweredWarmSmallLightRave
-  suffix: Always Powered, Rave
+  suffix: Always Powered, Rave, Warm
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -263,14 +265,14 @@
 - type: entity
   parent: PoweredlightCyan
   id: PoweredlightCyanFlickering
-  suffix: Flickering
+  suffix: Flickering, Cyan
   components:
   - type: FlickeringLight
 
 - type: entity
   parent: PoweredlightCyan
   id: PoweredlightCyanRave
-  suffix: Rave
+  suffix: Rave, Cyan
   components:
   - type: RaveLight
     maxEnergy: 3
@@ -278,7 +280,7 @@
 - type: entity
   parent: PoweredlightCyanFlickering
   id: AlwaysPoweredlightCyanFlickering
-  suffix: Always Powered, Flickering
+  suffix: Always Powered, Flickering, Cyan
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -286,7 +288,7 @@
 - type: entity
   parent: PoweredlightCyanRave
   id: AlwaysPoweredlightCyanRave
-  suffix: Always Powered, Rave
+  suffix: Always Powered, Rave, Cyan
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -295,14 +297,14 @@
 - type: entity
   parent: PoweredlightBlue
   id: PoweredlightBlueFlickering
-  suffix: Flickering
+  suffix: Flickering, Blue
   components:
   - type: FlickeringLight
 
 - type: entity
   parent: PoweredlightBlue
   id: PoweredlightBlueRave
-  suffix: Rave
+  suffix: Rave, Blue
   components:
   - type: RaveLight
     maxEnergy: 3
@@ -310,7 +312,7 @@
 - type: entity
   parent: PoweredlightBlueFlickering
   id: AlwaysPoweredlightBlueFlickering
-  suffix: Always Powered, Flickering
+  suffix: Always Powered, Flickering, Blue
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -318,7 +320,7 @@
 - type: entity
   parent: PoweredlightBlueRave
   id: AlwaysPoweredlightBlueRave
-  suffix: Always Powered, Rave
+  suffix: Always Powered, Rave, Blue
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -327,14 +329,14 @@
 - type: entity
   parent: PoweredlightYellow
   id: PoweredlightYellowFlickering
-  suffix: Flickering
+  suffix: Flickering, Yellow
   components:
   - type: FlickeringLight
 
 - type: entity
   parent: PoweredlightYellow
   id: PoweredlightYellowRave
-  suffix: Rave
+  suffix: Rave, Yellow
   components:
   - type: RaveLight
     maxEnergy: 3
@@ -342,7 +344,7 @@
 - type: entity
   parent: PoweredlightYellowFlickering
   id: AlwaysPoweredlightYellowFlickering
-  suffix: Always Powered, Flickering
+  suffix: Always Powered, Flickering, Yellow
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -350,7 +352,7 @@
 - type: entity
   parent: PoweredlightYellowRave
   id: AlwaysPoweredlightYellowRave
-  suffix: Always Powered, Rave
+  suffix: Always Powered, Rave, Yellow
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -359,14 +361,14 @@
 - type: entity
   parent: PoweredlightPink
   id: PoweredlightPinkFlickering
-  suffix: Flickering
+  suffix: Flickering, Pink
   components:
   - type: FlickeringLight
 
 - type: entity
   parent: PoweredlightPink
   id: PoweredlightPinkRave
-  suffix: Rave
+  suffix: Rave, Pink
   components:
   - type: RaveLight
     maxEnergy: 3
@@ -374,7 +376,7 @@
 - type: entity
   parent: PoweredlightPinkFlickering
   id: AlwaysPoweredlightPinkFlickering
-  suffix: Always Powered, Flickering
+  suffix: Always Powered, Flickering, Pink
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -382,7 +384,7 @@
 - type: entity
   parent: PoweredlightPinkRave
   id: AlwaysPoweredlightPinkRave
-  suffix: Always Powered, Rave
+  suffix: Always Powered, Rave, Pink
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -391,14 +393,14 @@
 - type: entity
   parent: PoweredlightOrange
   id: PoweredlightOrangeFlickering
-  suffix: Flickering
+  suffix: Flickering, Orange
   components:
   - type: FlickeringLight
 
 - type: entity
   parent: PoweredlightOrange
   id: PoweredlightOrangeRave
-  suffix: Rave
+  suffix: Rave, Orange
   components:
   - type: RaveLight
     maxEnergy: 3
@@ -406,7 +408,7 @@
 - type: entity
   parent: PoweredlightOrangeFlickering
   id: AlwaysPoweredlightOrangeFlickering
-  suffix: Always Powered, Flickering
+  suffix: Always Powered, Flickering, Orange
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -414,7 +416,7 @@
 - type: entity
   parent: PoweredlightOrangeRave
   id: AlwaysPoweredlightOrangeRave
-  suffix: Always Powered, Rave
+  suffix: Always Powered, Rave, Orange
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -423,14 +425,14 @@
 - type: entity
   parent: PoweredlightBlack
   id: PoweredlightBlackFlickering
-  suffix: Flickering
+  suffix: Flickering, Black
   components:
   - type: FlickeringLight
 
 - type: entity
   parent: PoweredlightBlack
   id: PoweredlightBlackRave
-  suffix: Rave
+  suffix: Rave, Black
   components:
   - type: RaveLight
     maxEnergy: 1
@@ -438,7 +440,7 @@
 - type: entity
   parent: PoweredlightBlackFlickering
   id: AlwaysPoweredlightBlackFlickering
-  suffix: Always Powered, Flickering
+  suffix: Always Powered, Flickering, Black
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -446,7 +448,7 @@
 - type: entity
   parent: PoweredlightBlackRave
   id: AlwaysPoweredlightBlackRave
-  suffix: Always Powered, Rave
+  suffix: Always Powered, Rave, Black
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -455,14 +457,14 @@
 - type: entity
   parent: PoweredlightRed
   id: PoweredlightRedFlickering
-  suffix: Flickering
+  suffix: Flickering, Red
   components:
   - type: FlickeringLight
 
 - type: entity
   parent: PoweredlightRed
   id: PoweredlightRedRave
-  suffix: Rave
+  suffix: Rave, Red
   components:
   - type: RaveLight
     maxEnergy: 3
@@ -470,7 +472,7 @@
 - type: entity
   parent: PoweredlightRedFlickering
   id: AlwaysPoweredlightRedFlickering
-  suffix: Always Powered, Flickering
+  suffix: Always Powered, Flickering, Red
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -478,7 +480,7 @@
 - type: entity
   parent: PoweredlightRedRave
   id: AlwaysPoweredlightRedRave
-  suffix: Always Powered, Rave
+  suffix: Always Powered, Rave, Red
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -487,14 +489,14 @@
 - type: entity
   parent: PoweredlightGreen
   id: PoweredlightGreenFlickering
-  suffix: Flickering
+  suffix: Flickering, Green
   components:
   - type: FlickeringLight
 
 - type: entity
   parent: PoweredlightGreen
   id: PoweredlightGreenRave
-  suffix: Rave
+  suffix: Rave, Green
   components:
   - type: RaveLight
     maxEnergy: 3
@@ -502,7 +504,7 @@
 - type: entity
   parent: PoweredlightGreenFlickering
   id: AlwaysPoweredlightGreenFlickering
-  suffix: Always Powered, Flickering
+  suffix: Always Powered, Flickering, Green
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -510,7 +512,7 @@
 - type: entity
   parent: PoweredlightGreenRave
   id: AlwaysPoweredlightGreenRave
-  suffix: Always Powered, Rave
+  suffix: Always Powered, Rave, Green
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -519,14 +521,14 @@
 - type: entity
   parent: PoweredlightUltraviolet
   id: PoweredlightUltravioletFlickering
-  suffix: Flickering
+  suffix: Flickering, UV
   components:
   - type: FlickeringLight
 
 - type: entity
   parent: PoweredlightUltraviolet
   id: PoweredlightUltravioletRave
-  suffix: Rave
+  suffix: Rave, UV
   components:
   - type: RaveLight
     maxEnergy: 3
@@ -534,7 +536,7 @@
 - type: entity
   parent: PoweredlightUltravioletFlickering
   id: AlwaysPoweredlightUltravioletFlickering
-  suffix: Always Powered, Flickering
+  suffix: Always Powered, Flickering, UV
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -542,7 +544,7 @@
 - type: entity
   parent: PoweredlightUltravioletRave
   id: AlwaysPoweredlightUltravioletRave
-  suffix: Always Powered, Rave
+  suffix: Always Powered, Rave, UV
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -551,14 +553,14 @@
 - type: entity
   parent: PoweredLightPostSmall
   id: PoweredLightPostSmallFlickering
-  suffix: Flickering
+  suffix: Flickering, Warm White
   components:
   - type: FlickeringLight
 
 - type: entity
   parent: PoweredLightPostSmall
   id: PoweredLightPostSmallRave
-  suffix: Rave
+  suffix: Rave, Warm White
   components:
   - type: RaveLight
     maxEnergy: 0.8
@@ -566,7 +568,7 @@
 - type: entity
   parent: PoweredLightPostSmallFlickering
   id: AlwaysPoweredLightPostSmallFlickering
-  suffix: Always Powered, Flickering
+  suffix: Always Powered, Flickering, Warm White
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -574,7 +576,7 @@
 - type: entity
   parent: PoweredLightPostSmallRave
   id: AlwaysPoweredLightPostSmallRave
-  suffix: Always Powered, Rave
+  suffix: Always Powered, Rave, Warm White
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -583,14 +585,14 @@
 - type: entity
   parent: PoweredLEDLightPostSmall
   id: PoweredLEDLightPostSmallFlickering
-  suffix: Flickering
+  suffix: Flickering, LED
   components:
   - type: FlickeringLight
 
 - type: entity
   parent: PoweredLEDLightPostSmall
   id: PoweredLEDLightPostSmallRave
-  suffix: Rave
+  suffix: Rave, LED
   components:
   - type: RaveLight
     maxEnergy: 1
@@ -598,7 +600,7 @@
 - type: entity
   parent: PoweredLEDLightPostSmallFlickering
   id: AlwaysPoweredLEDLightPostSmallFlickering
-  suffix: Always Powered, Flickering
+  suffix: Always Powered, Flickering, LED
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -606,7 +608,7 @@
 - type: entity
   parent: PoweredLEDLightPostSmallRave
   id: AlwaysPoweredLEDLightPostSmallRave
-  suffix: Always Powered, Rave
+  suffix: Always Powered, Rave, LED
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -615,14 +617,14 @@
 - type: entity
   parent: PoweredLightPostSmallRed
   id: PoweredLightPostSmallRedFlickering
-  suffix: Flickering
+  suffix: Flickering, Red
   components:
   - type: FlickeringLight
 
 - type: entity
   parent: PoweredLightPostSmallRed
   id: PoweredLightPostSmallRedRave
-  suffix: Rave
+  suffix: Rave, Red
   components:
   - type: RaveLight
     maxEnergy: 3
@@ -630,7 +632,7 @@
 - type: entity
   parent: PoweredLightPostSmallRedFlickering
   id: AlwaysPoweredLightPostSmallRedFlickering
-  suffix: Always Powered, Flickering
+  suffix: Always Powered, Flickering, Red
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -638,7 +640,7 @@
 - type: entity
   parent: PoweredLightPostSmallRedRave
   id: AlwaysPoweredLightPostSmallRedRave
-  suffix: Always Powered, Rave
+  suffix: Always Powered, Rave, Red
   components:
   - type: ApcPowerReceiver
     needsPower: false

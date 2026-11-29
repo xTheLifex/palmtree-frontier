@@ -37,6 +37,8 @@ targeted port of Coyote/Floof ERP + marking systems. The old base lives in a sep
    when the user asks for image generation, double-confirm before generating. Modifying or porting
    existing images is fine; if the request is ambiguous, ask whether it means generating new art or
    reusing/porting existing art.
+9. **Debug/Tools builds hot-reload prototypes and `.rsi` edits.** Do not tell the maintainer to
+   restart for YAML- or sprite-only changes; C# changes still need a rebuild/restart.
 
 ## Start here
 

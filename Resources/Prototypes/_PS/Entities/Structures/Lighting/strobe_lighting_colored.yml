@@ -1,0 +1,63 @@
+# Palmtree: always-powered coloured strobe variants (non-siren).
+# Their powered parents inherit PoweredStrobeLightEmpty, which starts off and needs APC power;
+# these variants start on and work without an APC.
+
+- type: entity
+  parent: PoweredStrobeCyan
+  id: AlwaysPoweredStrobeCyan
+  suffix: "Always Powered, Cyan"
+  components:
+  - type: ApcPowerReceiver
+    needsPower: false
+  - type: PoweredLight
+    on: true
+
+- type: entity
+  parent: PoweredStrobeBlue
+  id: AlwaysPoweredStrobeBlue
+  suffix: "Always Powered, Blue"
+  components:
+  - type: ApcPowerReceiver
+    needsPower: false
+  - type: PoweredLight
+    on: true
+
+- type: entity
+  parent: PoweredStrobePink
+  id: AlwaysPoweredStrobePink
+  suffix: "Always Powered, Pink"
+  components:
+  - type: ApcPowerReceiver
+    needsPower: false
+  - type: PoweredLight
+    on: true
+
+- type: entity
+  parent: PoweredStrobeOrange
+  id: AlwaysPoweredStrobeOrange
+  suffix: "Always Powered, Orange"
+  components:
+  - type: ApcPowerReceiver
+    needsPower: false
+  - type: PoweredLight
+    on: true
+
+- type: entity
+  parent: PoweredStrobeRed
+  id: AlwaysPoweredStrobeRed
+  suffix: "Always Powered, Red"
+  components:
+  - type: ApcPowerReceiver
+    needsPower: false
+  - type: PoweredLight
+    on: true
+
+- type: entity
+  parent: PoweredStrobeGreen
+  id: AlwaysPoweredStrobeGreen
+  suffix: "Always Powered, Green"
+  components:
+  - type: ApcPowerReceiver
+    needsPower: false
+  - type: PoweredLight
+    on: true

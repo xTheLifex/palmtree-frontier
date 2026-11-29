@@ -2,6 +2,8 @@
     xmlns="https://spacestation14.io"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:maths="clr-namespace:Robust.Shared.Maths;assembly=Robust.Shared.Maths"
+    xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+    xmlns:viewport="clr-namespace:Content.Client.Viewport"
     xmlns:cc="clr-namespace:Content.Client.Administration.UI.CustomControls"
     xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
     xmlns:vote="clr-namespace:Content.Client.Voting.UI"
@@ -10,11 +12,26 @@
     xmlns:psLobby="clr-namespace:Content.Client._PS.Lobby.UI"
     xmlns:info="clr-namespace:Content.Client.Info"
     xmlns:widgets="clr-namespace:Content.Client.UserInterface.Systems.Chat.Widgets">
-    <!-- Background -->
+    <!-- Live shell map background; hidden unless the client is opted in and the server provides a camera. -->
+    <viewport:ScalingViewport Name="ShellMapViewport"
+                              Access="Public"
+                              Visible="False"
+                              AlwaysRender="True"
+                              MouseFilter="Ignore" />
+    <!-- Static background fallback. -->
     <TextureRect Access="Public" VerticalExpand="True" HorizontalExpand="True" Name="Background"
                  Stretch="KeepAspectCovered" />
     <TextureRect Access="Public" VerticalExpand="True" HorizontalExpand="True" Name="BackgroundFade"
                  Stretch="KeepAspectCovered" />
+    <!-- Fade overlay for shell-map camera transitions; sits above the viewport and below the menu. -->
+    <PanelContainer Name="ShellMapFade"
+                    Access="Public"
+                    Visible="False"
+                    MouseFilter="Ignore">
+        <PanelContainer.PanelOverride>
+            <gfx:StyleBoxFlat BackgroundColor="#000000" />
+        </PanelContainer.PanelOverride>
+    </PanelContainer>
 
     <LayoutContainer Name="MainContainer" VerticalExpand="True" HorizontalExpand="True" Margin="20">
         <!-- Centered main menu -->

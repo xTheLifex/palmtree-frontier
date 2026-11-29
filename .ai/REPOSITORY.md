@@ -114,6 +114,9 @@ dotnet run --project Content.MapRenderer [ids|files]
 dotnet run --project Content.Packaging server|client
 ```
 
+Debug/Tools runs hot-reload prototype YAML and `.rsi` edits (PNG and `meta.json`). C# changes still
+require a rebuild and restart.
+
 Nix users: `flake.nix` / `shell.nix` / `.envrc` provide a dev shell with SDL2, OpenAL, GTK, .NET 9.
 
 **Lint caveat:** `dotnet run --project Content.YAMLLinter --no-build` runs the previously built

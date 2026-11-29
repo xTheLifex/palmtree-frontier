@@ -1,0 +1,62 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Ported from coyote-bayou (Fallout SS13), icons/obj/smooth_structures/sandbags.dmi.",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "sandbags"
+        },
+        {
+            "name": "sandbags0"
+        },
+        {
+            "name": "sandbags1"
+        },
+        {
+            "name": "sandbags2"
+        },
+        {
+            "name": "sandbags3"
+        },
+        {
+            "name": "sandbags4"
+        },
+        {
+            "name": "sandbags5"
+        },
+        {
+            "name": "sandbags6"
+        },
+        {
+            "name": "sandbags7"
+        },
+        {
+            "name": "sandbags8"
+        },
+        {
+            "name": "sandbags9"
+        },
+        {
+            "name": "sandbags10"
+        },
+        {
+            "name": "sandbags11"
+        },
+        {
+            "name": "sandbags12"
+        },
+        {
+            "name": "sandbags13"
+        },
+        {
+            "name": "sandbags14"
+        },
+        {
+            "name": "sandbags15"
+        }
+    ]
+}

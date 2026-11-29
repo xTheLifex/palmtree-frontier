@@ -1,0 +1,176 @@
+# Palmtree: shell-map NPC variants. These are spawned only by LobbyShellMapSystem; the spawn code
+# strips atmos components, refills ammo and adds the shell-map actor/goal state.
+#
+# Friendly ERT: pulse carbine by default, 20% ballistic rifle variant.
+# Syndicate: low-damage .35 ballistic by default, 20% energy SMG variant.
+# Xenos stay melee.
+
+- type: entity
+  abstract: true
+  parent: [MobMercenaryBase, MobMovementSpeedModifierRanged]
+  id: ShellMapMobHumanBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: HTN
+    rootTask:
+      task: ShellMapHumanoidGoalCompound
+
+- type: entity
+  abstract: true
+  parent: ShellMapMobHumanBase
+  id: ShellMapMobERTBase
+  name: ERT operative
+  description: A NanoTrasen emergency response team operative.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: NpcFactionMember
+    factions:
+    - NanoTrasen
+  - type: ShellMapVoice
+    collection: ShellMapERTVoice
+  - type: Sprite
+    drawdepth: Mobs
+    layers:
+    - sprite: _NF/Mobs/Species/Templates/human.rsi
+      state: human
+    - sprite: Clothing/Uniforms/Jumpsuit/ert_security.rsi
+      state: equipped-INNERCLOTHING
+    - sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertsecurity.rsi
+      state: equipped-OUTERCLOTHING
+    - sprite: Clothing/Mask/gassecurity.rsi
+      state: equipped-MASK
+    - sprite: Clothing/Head/Hardsuits/ERThelmets/ertsecurity.rsi
+      state: on-equipped-HELMET
+
+- type: entity
+  id: ShellMapMobERT
+  parent: ShellMapMobERTBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Gun
+    showExamineText: false
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/laser_cannon.ogg
+    minAngle: 1.5
+    maxAngle: 7.5
+    angleIncrease: 0.5
+    angleDecay: 1.7
+    fireRate: 3
+    selectedMode: FullAuto
+    availableModes:
+    - SemiAuto
+    - FullAuto
+  - type: HitscanBatteryAmmoProvider
+    proto: NFPulse
+    fireCost: 80
+  - type: Battery
+    maxCharge: 3200
+    startingCharge: 3200
+  - type: BatterySelfRecharger
+    autoRecharge: true
+    autoRechargeRate: 4
+
+- type: entity
+  id: ShellMapMobERTBallistic
+  parent: ShellMapMobERTBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Gun
+    showExamineText: false
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/rifle2.ogg
+    minAngle: 3
+    maxAngle: 11
+    angleIncrease: 2
+    angleDecay: 4
+    fireRate: 1.6
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+  - type: BasicEntityAmmoProvider
+    proto: NFCartridgeRifle20
+    capacity: 6
+    count: 6
+
+- type: entity
+  abstract: true
+  parent: ShellMapMobHumanBase
+  id: ShellMapMobSyndicateBase
+  name: Syndicate operative
+  description: A Syndicate footsoldier.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: NpcFactionMember
+    factions:
+    - Syndicate
+  - type: Sprite
+    drawdepth: Mobs
+    layers:
+    - sprite: _NF/Mobs/Species/Templates/human.rsi
+      state: human
+    - sprite: Clothing/Uniforms/Jumpsuit/operative.rsi
+      state: equipped-INNERCLOTHING
+    - sprite: Clothing/OuterClothing/Armor/bulletproof.rsi
+      state: equipped-OUTERCLOTHING
+    - sprite: Clothing/Mask/gassyndicate.rsi
+      state: equipped-MASK
+    - sprite: Clothing/Head/Helmets/swat_syndicate.rsi
+      state: equipped-HELMET
+
+- type: entity
+  id: ShellMapMobSyndicate
+  parent: ShellMapMobSyndicateBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Gun
+    showExamineText: false
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/pistol.ogg
+    minAngle: 8
+    maxAngle: 18
+    angleIncrease: 3
+    angleDecay: 3
+    fireRate: 1.1
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+  - type: BasicEntityAmmoProvider
+    proto: NFCartridgePistol35
+    capacity: 6
+    count: 6
+
+- type: entity
+  id: ShellMapMobSyndicateEnergy
+  parent: ShellMapMobSyndicateBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Gun
+    showExamineText: false
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/laser.ogg
+    minAngle: 2.1
+    maxAngle: 10.5
+    angleIncrease: 0.5
+    angleDecay: 2.5
+    fireRate: 4.5
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+  - type: ProjectileBatteryAmmoProvider
+    proto: NFBulletLaserLow
+    fireCost: 60
+  - type: Battery
+    maxCharge: 2400
+    startingCharge: 2400
+  - type: BatterySelfRecharger
+    autoRecharge: true
+    autoRechargeRate: 3
+
+- type: entity
+  id: ShellMapMobXeno
+  parent: MobXeno
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: HTN
+    rootTask:
+      task: ShellMapXenoGoalCompound

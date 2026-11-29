@@ -1,0 +1,4 @@
+- files: ["Voice/English/*.ogg"]
+  license: "Custom"
+  copyright: "Voice lines from Command & Conquer: Generals, copyright Electronic Arts (EA). Converted from WAV to mono OGG."
+  source: "Command & Conquer: Generals (EA)"

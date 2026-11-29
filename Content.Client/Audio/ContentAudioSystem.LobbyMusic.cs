@@ -40,6 +40,10 @@ public sealed partial class ContentAudioSystem
     /// </summary>
     private LobbySoundtrackInfo? _lobbySoundtrackInfo;
 
+    // Palmtree: the live shell-map lobby uses its own single-track soundtrack while visible.
+    private string? _shellMapTrack;
+    private bool _shellMapMusicActive;
+
     private Action<LobbySoundtrackChangedEvent>? _lobbySoundtrackChanged;
 
     /// <summary>
@@ -136,8 +140,42 @@ public sealed partial class ContentAudioSystem
             return;
         }
 
+        _lobbyPlaylist = playlist;
+
+        // Keep the shell-map track on top of the normal playlist. The normal playlist is restored
+        // when the live background is disabled or the client leaves the lobby.
+        if (_shellMapMusicActive)
+            return;
+
         EndLobbyMusic();
-        StartLobbyMusic(playlistChangedEvent.Playlist);
+        StartLobbyMusic(playlist);
+    }
+
+    /// <summary>
+    /// Palmtree: switches the lobby soundtrack to a single shell-map track while the live viewport
+    /// is visible, then restores the normal lobby playlist. Volume/enabled CVars are respected by
+    /// the normal lobby-music path.
+    /// </summary>
+    public void SetShellMapMusic(bool active, string? track)
+    {
+        if (_shellMapMusicActive == active && _shellMapTrack == track)
+            return;
+
+        _shellMapMusicActive = active;
+        _shellMapTrack = track;
+
+        EndLobbyMusic();
+
+        if (_state.CurrentState is LobbyState)
+            StartLobbyMusic();
+    }
+
+    private string[]? GetEffectiveLobbyPlaylist()
+    {
+        if (_shellMapMusicActive && _shellMapTrack != null)
+            return new[] { _shellMapTrack };
+
+        return _lobbyPlaylist;
     }
 
     /// <summary>
@@ -145,12 +183,13 @@ public sealed partial class ContentAudioSystem
     /// </summary>
     private void StartLobbyMusic()
     {
-        if (_lobbyPlaylist == null || _lobbyPlaylist.Length == 0)
+        var playlist = GetEffectiveLobbyPlaylist();
+        if (playlist == null || playlist.Length == 0)
         {
             return;
         }
 
-        StartLobbyMusic(_lobbyPlaylist);
+        StartLobbyMusic(playlist, false);
     }
 
     /// <summary>
@@ -159,11 +198,18 @@ public sealed partial class ContentAudioSystem
     /// <param name="playlist">Array of soundtrack filenames for lobby playlist.</param>
     private void StartLobbyMusic(string[] playlist)
     {
+        StartLobbyMusic(playlist, true);
+    }
+
+    private void StartLobbyMusic(string[] playlist, bool storePlaylist)
+    {
         if (_lobbySoundtrackInfo != null || !_configManager.GetCVar(CCVars.LobbyMusicEnabled))
             return;
 
-        _lobbyPlaylist = playlist;
-        if (_lobbyPlaylist.Length == 0)
+        if (storePlaylist)
+            _lobbyPlaylist = playlist;
+
+        if (playlist.Length == 0)
         {
             return;
         }
@@ -242,13 +288,14 @@ public sealed partial class ContentAudioSystem
 
     private void UpdateLobbyMusic()
     {
+        var playlist = GetEffectiveLobbyPlaylist();
         if (
             _lobbySoundtrackInfo != null
             && _timing.CurTime >= _lobbySoundtrackInfo.NextTrackOn
-            && _lobbyPlaylist?.Length > 0
+            && playlist?.Length > 0
             )
         {
-            var nextSoundtrackFilename = GetNextSoundtrackFromPlaylist(_lobbySoundtrackInfo.Filename, _lobbyPlaylist);
+            var nextSoundtrackFilename = GetNextSoundtrackFromPlaylist(_lobbySoundtrackInfo.Filename, playlist);
             PlaySoundtrack(nextSoundtrackFilename);
         }
     }

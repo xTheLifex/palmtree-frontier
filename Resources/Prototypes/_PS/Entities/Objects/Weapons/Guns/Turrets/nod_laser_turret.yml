@@ -32,6 +32,15 @@
     factions:
     - NanoTrasen
 
+# Palmtree: shell-map diorama turrets are scenery; keep them from being destroyed by stray fire.
+- type: entity
+  parent: PSWeaponTurretLaserNodFriendly
+  id: PSWeaponTurretLaserNodFriendlyShellMap
+  suffix: Friendly, Shell map
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Godmode
+
 - type: entity
   parent: [ BaseC5Contraband, PSWeaponTurretLaserNodBase ]
   id: PSWeaponTurretLaserNodHostile
