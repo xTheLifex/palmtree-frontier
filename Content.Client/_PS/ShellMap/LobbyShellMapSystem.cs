@@ -1,3 +1,4 @@
+using System;
 using System.Numerics;
 using Content.Client.Audio;
 using Content.Client.Lobby;
@@ -26,11 +27,9 @@ public sealed class LobbyShellMapSystem : EntitySystem
     [Dependency] private readonly IPlayerManager _playerManager = default!;
     [Dependency] private readonly ContentAudioSystem _audio = default!;
 
-    private const float CameraZoom = 0.25f;
-    private const string ShellMapMusic = "/Audio/_PS/Lobby/ss14_trailer_music_extended.ogg";
-
     private NetEntity? _cameraNet;
     private EntityUid? _camera;
+    private string[]? _music;
     private bool _serverActive;
     private bool _active;
     private bool _joined;
@@ -39,6 +38,7 @@ public sealed class LobbyShellMapSystem : EntitySystem
     private float _fadeSpeed = 1f;
     private IEye? _previousEye;
     private IEye? _shellMapEye;
+    private float _cameraZoom = 0.25f;
 
     public override void Initialize()
     {
@@ -49,11 +49,13 @@ public sealed class LobbyShellMapSystem : EntitySystem
         SubscribeNetworkEvent<TickerJoinLobbyEvent>(OnJoinLobby);
 
         _cfg.OnValueChanged(PSCVars.LobbyShellMap, OnOptOutChanged);
+        _cfg.OnValueChanged(PSCVars.LobbyShellMapMuteSounds, OnMuteSoundsChanged);
     }
 
     public override void Shutdown()
     {
         _cfg.UnsubValueChanged(PSCVars.LobbyShellMap, OnOptOutChanged);
+        _cfg.UnsubValueChanged(PSCVars.LobbyShellMapMuteSounds, OnMuteSoundsChanged);
 
         // The entity manager is already tearing down here; restarting lobby music would try to
         // create a new audio entity and trip the event bus shutdown assert.
@@ -81,15 +83,30 @@ public sealed class LobbyShellMapSystem : EntitySystem
     private void SendPreference()
     {
         RaiseNetworkEvent(new LobbyShellMapOptOutEvent(!_cfg.GetCVar(PSCVars.LobbyShellMap)));
+        RaiseNetworkEvent(new LobbyShellMapMuteSoundsEvent(_cfg.GetCVar(PSCVars.LobbyShellMapMuteSounds)));
+    }
+
+    private void OnMuteSoundsChanged(bool muted)
+    {
+        if (_joined)
+            RaiseNetworkEvent(new LobbyShellMapMuteSoundsEvent(muted));
     }
 
     private void OnState(LobbyShellMapStateEvent ev)
     {
         _serverActive = ev.Active;
         _cameraNet = ev.Active ? ev.Camera : null;
+        _music = ev.Music;
+        _cameraZoom = Math.Clamp(ev.Zoom, 0.05f, 2f);
 
         if (!ev.Active || !_cfg.GetCVar(PSCVars.LobbyShellMap))
+        {
             Deactivate();
+            return;
+        }
+
+        if (_active)
+            _audio.SetShellMapMusic(true, _music);
     }
 
     private void OnFade(LobbyShellMapFadeEvent ev)
@@ -138,7 +155,7 @@ public sealed class LobbyShellMapSystem : EntitySystem
             _previousEye ??= _eyeManager.CurrentEye;
             _shellMapEye = eye.Eye;
             _eyeManager.CurrentEye = eye.Eye;
-            _audio.SetShellMapMusic(true, ShellMapMusic);
+            _audio.SetShellMapMusic(true, _music);
             lobby.SetShellMapActive(true);
             _fadeAlpha = 0f;
             _fadeTarget = 0f;
@@ -155,7 +172,7 @@ public sealed class LobbyShellMapSystem : EntitySystem
         // The camera's EyeComponent zoom is not networked, so apply the presentation zoom on the
         // client. 1.15 is a normal player's POV plus roughly 15%.
         _shellMapEye = eye.Eye;
-        _eyeManager.CurrentEye.Zoom = new Vector2(CameraZoom, CameraZoom);
+        _eyeManager.CurrentEye.Zoom = new Vector2(_cameraZoom, _cameraZoom);
         lobby.SetShellMapEye(eye.Eye);
 
         _fadeAlpha = MoveTowards(_fadeAlpha, _fadeTarget, _fadeSpeed * frameTime);

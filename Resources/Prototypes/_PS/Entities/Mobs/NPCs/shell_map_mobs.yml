@@ -14,6 +14,8 @@
   - type: HTN
     rootTask:
       task: ShellMapHumanoidGoalCompound
+  - type: Reflect
+    reflectProb: 0
 
 - type: entity
   abstract: true
@@ -51,6 +53,8 @@
     showExamineText: false
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/laser_cannon.ogg
+      params:
+        volume: -6
     minAngle: 1.5
     maxAngle: 7.5
     angleIncrease: 0.5
@@ -79,6 +83,8 @@
     showExamineText: false
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/rifle2.ogg
+      params:
+        volume: -6
     minAngle: 3
     maxAngle: 11
     angleIncrease: 2
@@ -126,6 +132,8 @@
     showExamineText: false
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/pistol.ogg
+      params:
+        volume: -6
     minAngle: 8
     maxAngle: 18
     angleIncrease: 3
@@ -148,6 +156,8 @@
     showExamineText: false
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/laser.ogg
+      params:
+        volume: -6
     minAngle: 2.1
     maxAngle: 10.5
     angleIncrease: 0.5
@@ -174,3 +184,5 @@
   - type: HTN
     rootTask:
       task: ShellMapXenoGoalCompound
+  - type: Reflect
+    reflectProb: 0

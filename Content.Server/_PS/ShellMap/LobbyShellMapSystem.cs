@@ -18,18 +18,22 @@ using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Damage.Components;
+using Content.Shared.GameTicking;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Doors.Components;
 using Content.Shared.Doors.Systems;
+using Content.Shared.Light.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
 using Robust.Server.GameStates;
+using Robust.Server.GameObjects;
 using Robust.Server.Player;
 using Robust.Server.Audio;
 using Robust.Shared.Audio;
+using Robust.Shared.Audio.Components;
 using Robust.Shared.Configuration;
 using Robust.Shared.ContentPack;
 using Robust.Shared.Enums;
@@ -113,7 +117,10 @@ public sealed class LobbyShellMapSystem : EntitySystem
     private readonly HashSet<ICommonSession> _lobbySessions = new();
     private readonly HashSet<ICommonSession> _viewers = new();
     private readonly HashSet<ICommonSession> _optedOut = new();
+    private readonly HashSet<ICommonSession> _mutedAudioSessions = new();
     private readonly List<ActiveVoice> _activeVoices = new();
+    private readonly List<string> _recentVoiceLines = new();
+    private bool _filteringShellMapAudio;
 
     private ISawmill _sawmill = default!;
     private MapId _mapId = MapId.Nullspace;
@@ -137,7 +144,7 @@ public sealed class LobbyShellMapSystem : EntitySystem
     private bool _enabled;
     private bool _loadAttempted;
     private bool _started;
-    private string _mapPath = string.Empty;
+    private ShellMapPrototype? _scenario;
 
     private sealed class HostileSpawner
     {
@@ -182,15 +189,20 @@ public sealed class LobbyShellMapSystem : EntitySystem
 
         SubscribeLocalEvent<PlayerJoinedLobbyEvent>(OnPlayerJoinedLobby);
         SubscribeLocalEvent<PlayerAttachedEvent>(OnPlayerAttached);
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
         SubscribeLocalEvent<ShellMapActorComponent, MobStateChangedEvent>(OnActorMobStateChanged);
         SubscribeLocalEvent<ShellMapActorComponent, EntityTerminatingEvent>(OnActorTerminating);
+        SubscribeLocalEvent<AudioComponent, EntParentChangedMessage>(OnShellMapAudioParentChanged);
         SubscribeNetworkEvent<LobbyShellMapOptOutEvent>(OnOptOut);
+        SubscribeNetworkEvent<LobbyShellMapMuteSoundsEvent>(OnMuteSoundsPreference);
+        _cfg.OnValueChanged(PSCVars.LobbyShellMapZoom, OnShellMapZoomChanged);
 
         _players.PlayerStatusChanged += OnPlayerStatusChanged;
     }
 
     public override void Shutdown()
     {
+        _cfg.UnsubValueChanged(PSCVars.LobbyShellMapZoom, OnShellMapZoomChanged);
         _players.PlayerStatusChanged -= OnPlayerStatusChanged;
         base.Shutdown();
     }
@@ -201,10 +213,19 @@ public sealed class LobbyShellMapSystem : EntitySystem
         {
             _loadAttempted = true;
             _enabled = _cfg.GetCVar(PSCVars.LobbyShellMapEnabled);
-            _mapPath = _cfg.GetCVar(PSCVars.LobbyShellMapPath);
 
             if (_enabled)
-                TryLoadShellMap();
+            {
+                if (TrySelectScenario(out var scenario))
+                {
+                    _scenario = scenario;
+                    TryLoadShellMap();
+                }
+                else
+                {
+                    _enabled = false;
+                }
+            }
         }
 
         if (!_enabled)
@@ -239,26 +260,87 @@ public sealed class LobbyShellMapSystem : EntitySystem
             _map.SetPaused(_mapId, false);
 
         if (!_started)
-            StartDirector();
+            StartScenario();
 
         _activeTime += TimeSpan.FromSeconds(frameTime);
 
         UpdateDeadActors();
-        UpdateHostiles();
-        UpdateFriendlies();
-        UpdateActors();
-        RefillAmmo();
+
+        switch (_scenario?.Director)
+        {
+            case ShellMapDirector.Defense:
+                UpdateDefenseDirector();
+                break;
+            case ShellMapDirector.Passive:
+                UpdatePassiveDirector();
+                break;
+        }
+
         UpdateAirlocks();
         UpdateCleanup();
-        UpdateVoices();
         UpdateCamera(frameTime);
+    }
+
+    private bool TrySelectScenario(out ShellMapPrototype scenario)
+    {
+        scenario = default!;
+
+        var scenarios = _prototype.EnumeratePrototypes<ShellMapPrototype>()
+            .OrderBy(p => p.ID)
+            .ToList();
+
+        if (scenarios.Count == 0)
+        {
+            _sawmill.Error("No shellMap prototypes are defined.");
+            return false;
+        }
+
+        var available = scenarios
+            .Where(p => _resourceManager.ContentFileExists(p.MapPath))
+            .ToList();
+
+        var requested = _cfg.GetCVar(PSCVars.LobbyShellMapScenario);
+
+        if (!string.Equals(requested, "Random", StringComparison.OrdinalIgnoreCase))
+        {
+            var forced = scenarios.FirstOrDefault(p =>
+                string.Equals(p.ID, requested, StringComparison.OrdinalIgnoreCase));
+
+            if (forced != null && _resourceManager.ContentFileExists(forced.MapPath))
+            {
+                scenario = forced;
+                _sawmill.Info($"Selected forced shell map scenario '{scenario.ID}'.");
+                return true;
+            }
+
+            _sawmill.Warning(
+                $"Shell map scenario '{requested}' is unavailable; falling back to a random implemented scenario.");
+        }
+
+        if (available.Count == 0)
+        {
+            _sawmill.Error("No implemented shell map scenarios found (no map files exist).");
+            return false;
+        }
+
+        scenario = _random.Pick(available);
+        _sawmill.Info($"Selected random shell map scenario '{scenario.ID}'.");
+        return true;
     }
 
     private void TryLoadShellMap()
     {
-        if (string.IsNullOrWhiteSpace(_mapPath) || !_resourceManager.ContentFileExists(_mapPath))
+        if (_scenario == null)
         {
-            _sawmill.Info($"Shell map '{_mapPath}' not found; live lobby background disabled.");
+            _enabled = false;
+            return;
+        }
+
+        var mapPath = _scenario.MapPath;
+
+        if (!_resourceManager.ContentFileExists(mapPath))
+        {
+            _sawmill.Info($"Shell map scenario '{_scenario.ID}' has no map file at '{mapPath}'; live lobby background disabled.");
             _enabled = false;
             return;
         }
@@ -285,9 +367,9 @@ public sealed class LobbyShellMapSystem : EntitySystem
             return;
         }
 
-        if (!_mapLoader.TryLoadMapWithId(shellMapId, new ResPath(_mapPath), out var map, out var grids, options) || map == null)
+        if (!_mapLoader.TryLoadMapWithId(shellMapId, new ResPath(mapPath), out var map, out var grids, options) || map == null)
         {
-            _sawmill.Error($"Failed to load lobby shell map '{_mapPath}' (map {shellMapId}).");
+            _sawmill.Error($"Failed to load lobby shell map '{mapPath}' (map {shellMapId}).");
             _enabled = false;
             return;
         }
@@ -311,7 +393,7 @@ public sealed class LobbyShellMapSystem : EntitySystem
         }
 
         _map.SetPaused(_mapId, true);
-        _sawmill.Info($"Loaded lobby shell map '{_mapPath}' (map {_mapId}).");
+        _sawmill.Info($"Loaded lobby shell map '{mapPath}' (scenario {_scenario.ID}, map {_mapId}).");
 
         // The NF deletion census normally only walks the default and FTL maps, but the shell map
         // must never be culled if that ever changes. Keep the grid and every mob on it exempt.
@@ -324,6 +406,7 @@ public sealed class LobbyShellMapSystem : EntitySystem
         CacheMarkers();
         SetupAirlocks();
         ApplyMobExemptions();
+        MakeLightsInvulnerable();
         SpawnCamera();
         AddExistingLobbyViewers();
     }
@@ -446,7 +529,7 @@ public sealed class LobbyShellMapSystem : EntitySystem
         }
     }
 
-    private void StartDirector()
+    private void StartScenario()
     {
         _started = true;
 
@@ -458,6 +541,25 @@ public sealed class LobbyShellMapSystem : EntitySystem
                 _initialEntities.Add(uid);
         }
 
+        _nextDecalCleanup = _activeTime + DebrisDeleteDelay;
+
+        switch (_scenario?.Director)
+        {
+            case ShellMapDirector.Defense:
+                StartDefenseDirector();
+                break;
+            case ShellMapDirector.Passive:
+                StartPassiveDirector();
+                break;
+            case ShellMapDirector.None:
+            default:
+                _sawmill.Info($"Shell map scenario '{_scenario?.ID}' has no director.");
+                break;
+        }
+    }
+
+    private void StartDefenseDirector()
+    {
         foreach (var spawner in _hostileSpawners)
         {
             spawner.WaveActive = false;
@@ -467,9 +569,28 @@ public sealed class LobbyShellMapSystem : EntitySystem
         foreach (var friendly in _friendlySpawners)
             SpawnInitialFriendly(friendly);
 
-        _nextDecalCleanup = _activeTime + DebrisDeleteDelay;
+        _sawmill.Info(
+            $"Defense director started ({_hostileSpawners.Count} hostile markers, {_friendlySpawners.Count} friendly markers).");
+    }
 
-        _sawmill.Info($"Shell map director started ({_hostileSpawners.Count} hostile markers, {_friendlySpawners.Count} friendly markers).");
+    private void StartPassiveDirector()
+    {
+        // WIP: beach-specific passive behavior goes here once it is designed.
+        _sawmill.Info($"Passive director started for shell map scenario '{_scenario?.ID}' (no behavior yet).");
+    }
+
+    private void UpdateDefenseDirector()
+    {
+        UpdateHostiles();
+        UpdateFriendlies();
+        UpdateActors();
+        RefillAmmo();
+        UpdateVoices();
+    }
+
+    private void UpdatePassiveDirector()
+    {
+        // WIP: beach-specific passive behavior goes here once it is designed.
     }
 
     private void UpdateHostiles()
@@ -850,7 +971,8 @@ public sealed class LobbyShellMapSystem : EntitySystem
 
         var (speaker, speakerActor, speakerVoice) = _random.Pick(candidates);
         var collection = _prototype.Index<SoundCollectionPrototype>(speakerVoice.Collection);
-        var path = _random.Pick(collection.PickFiles);
+        var path = PickVoiceLine(speakerActor, collection);
+        var key = path.ToString();
         var resolved = new ResolvedPathSpecifier(path);
         var length = _audio.GetAudioLength(resolved);
 
@@ -885,6 +1007,15 @@ public sealed class LobbyShellMapSystem : EntitySystem
 
         speakerActor.NextVoiceAt = _activeTime + length +
                                    RandomDuration(speakerVoice.CooldownMin, speakerVoice.CooldownMax);
+
+        speakerActor.RecentVoiceLines.Add(key);
+        if (speakerActor.RecentVoiceLines.Count > 2)
+            speakerActor.RecentVoiceLines.RemoveAt(0);
+
+        _recentVoiceLines.Add(key);
+        if (_recentVoiceLines.Count > 2)
+            _recentVoiceLines.RemoveAt(0);
+
         _activeVoices.Add(new ActiveVoice
         {
             Speaker = speaker,
@@ -893,6 +1024,33 @@ public sealed class LobbyShellMapSystem : EntitySystem
 
         _lastVoiceStart = _activeTime;
         _nextVoiceAttempt = _activeTime + RandomDuration(VoiceAttemptMin, VoiceAttemptMax);
+    }
+
+    private ResPath PickVoiceLine(ShellMapActorComponent actor, SoundCollectionPrototype collection)
+    {
+        var lines = collection.PickFiles;
+
+        // Prefer a line neither this actor nor the last two global callouts used. If that leaves
+        // nothing, relax the global history first, then the per-actor history ("if possible").
+        var filtered = lines
+            .Where(path =>
+            {
+                var key = path.ToString();
+                return !actor.RecentVoiceLines.Contains(key) && !_recentVoiceLines.Contains(key);
+            })
+            .ToList();
+
+        if (filtered.Count == 0)
+        {
+            filtered = lines
+                .Where(path => !actor.RecentVoiceLines.Contains(path.ToString()))
+                .ToList();
+        }
+
+        if (filtered.Count == 0)
+            filtered = lines;
+
+        return _random.Pick(filtered);
     }
 
     private void RefillAmmo()
@@ -1069,6 +1227,30 @@ public sealed class LobbyShellMapSystem : EntitySystem
         {
             if (xform.MapID == _mapId)
                 EnsureComp<DeletionCensusExemptComponent>(uid);
+        }
+    }
+
+    private void MakeLightsInvulnerable()
+    {
+        var powered = AllEntityQuery<PoweredLightComponent, TransformComponent>();
+        while (powered.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.MapID == _mapId)
+                EnsureComp<GodmodeComponent>(uid);
+        }
+
+        var bulbs = AllEntityQuery<LightBulbComponent, TransformComponent>();
+        while (bulbs.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.MapID == _mapId)
+                EnsureComp<GodmodeComponent>(uid);
+        }
+
+        var pointLights = AllEntityQuery<PointLightComponent, TransformComponent>();
+        while (pointLights.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.MapID == _mapId)
+                EnsureComp<GodmodeComponent>(uid);
         }
     }
 
@@ -1308,6 +1490,7 @@ public sealed class LobbyShellMapSystem : EntitySystem
 
         _lobbySessions.Remove(args.Session);
         _optedOut.Remove(args.Session);
+        _mutedAudioSessions.Remove(args.Session);
         RemoveViewer(args.Session, notify: false);
     }
 
@@ -1326,6 +1509,67 @@ public sealed class LobbyShellMapSystem : EntitySystem
 
         if (_lobbySessions.Contains(session))
             AddViewer(session);
+    }
+
+    private void OnMuteSoundsPreference(LobbyShellMapMuteSoundsEvent ev, EntitySessionEventArgs args)
+    {
+        if (ev.Muted)
+            _mutedAudioSessions.Add(args.SenderSession);
+        else
+            _mutedAudioSessions.Remove(args.SenderSession);
+    }
+
+    private void OnShellMapAudioParentChanged(EntityUid uid, AudioComponent audio, ref EntParentChangedMessage args)
+    {
+        if (_filteringShellMapAudio ||
+            _mapId == MapId.Nullspace ||
+            _viewers.Count == 0 ||
+            _mutedAudioSessions.Count == 0 ||
+            audio.Global ||
+            HasComp<ShellMapFilteredAudioComponent>(uid))
+        {
+            return;
+        }
+
+        if (args.Transform.MapID != _mapId)
+            return;
+
+        var recipients = _viewers
+            .Where(session => !_mutedAudioSessions.Contains(session))
+            .ToList();
+
+        if (recipients.Count == _viewers.Count)
+            return;
+
+        if (recipients.Count == 0)
+        {
+            QueueDel(uid);
+            return;
+        }
+
+        var fileName = audio.FileName;
+        var audioParams = audio.Params;
+        var coordinates = args.Transform.Coordinates;
+        QueueDel(uid);
+
+        _filteringShellMapAudio = true;
+
+        try
+        {
+            var replacement = _audio.PlayStatic(
+                new ResolvedPathSpecifier(fileName),
+                Filter.Empty().AddPlayers(recipients),
+                coordinates,
+                false,
+                audioParams);
+
+            if (replacement != null)
+                EnsureComp<ShellMapFilteredAudioComponent>(replacement.Value.Entity);
+        }
+        finally
+        {
+            _filteringShellMapAudio = false;
+        }
     }
 
     private void AddExistingLobbyViewers()
@@ -1372,7 +1616,19 @@ public sealed class LobbyShellMapSystem : EntitySystem
             return;
         }
 
-        RaiseNetworkEvent(new LobbyShellMapStateEvent(GetNetEntity(camera), true), session);
+        RaiseNetworkEvent(
+            new LobbyShellMapStateEvent(
+                GetNetEntity(camera),
+                true,
+                _scenario?.Music.Select(path => path.ToString()).ToArray(),
+                Math.Clamp(_cfg.GetCVar(PSCVars.LobbyShellMapZoom), 0.05f, 2f)),
+            session);
+    }
+
+    private void OnShellMapZoomChanged(float zoom)
+    {
+        foreach (var viewer in _viewers)
+            SendState(viewer);
     }
 
     private void SendFade(bool fadeOut)
@@ -1421,15 +1677,31 @@ public sealed class LobbyShellMapSystem : EntitySystem
         return min + TimeSpan.FromSeconds(_random.NextDouble() * (max - min).TotalSeconds);
     }
 
-    private void ResetMap()
+    private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
+    {
+        // Each round gets a fresh scenario; Random may pick a different map, while a forced
+        // scenario id loads the same one again.
+        ResetMap(deleteMap: true);
+    }
+
+    private void ResetMap(bool deleteMap = false)
     {
         if (TryGetCamera(out var camera))
         {
             foreach (var viewer in _viewers)
+            {
+                if (viewer.Status != SessionStatus.Disconnected)
+                    RaiseNetworkEvent(new LobbyShellMapStateEvent(NetEntity.Invalid, false), viewer);
+
                 _viewSubscriber.RemoveViewSubscriber(camera, viewer);
+            }
         }
 
         _viewers.Clear();
+
+        if (deleteMap && _mapId != MapId.Nullspace && _map.MapExists(_mapId))
+            _map.DeleteMap(_mapId);
+
         _camera = null;
         _focus = null;
         _fallbackGoalMarker = null;
@@ -1443,14 +1715,19 @@ public sealed class LobbyShellMapSystem : EntitySystem
         _goalMarkers.Clear();
         _debris.Clear();
         _initialEntities.Clear();
+        _activeVoices.Clear();
+        _recentVoiceLines.Clear();
         _started = false;
         _activeTime = TimeSpan.Zero;
         _nextAirlockUpdate = TimeSpan.Zero;
         _nextCleanup = TimeSpan.Zero;
         _nextDecalCleanup = TimeSpan.Zero;
+        _nextVoiceAttempt = TimeSpan.Zero;
+        _lastVoiceStart = TimeSpan.Zero;
         _mapId = MapId.Nullspace;
         _mapUid = default;
         _gridUid = default;
+        _scenario = null;
         _loadAttempted = false;
     }
 }

@@ -40,8 +40,8 @@ public sealed partial class ContentAudioSystem
     /// </summary>
     private LobbySoundtrackInfo? _lobbySoundtrackInfo;
 
-    // Palmtree: the live shell-map lobby uses its own single-track soundtrack while visible.
-    private string? _shellMapTrack;
+    // Palmtree: the live shell-map lobby uses its own shuffled soundtrack while visible.
+    private string[]? _shellMapPlaylist;
     private bool _shellMapMusicActive;
 
     private Action<LobbySoundtrackChangedEvent>? _lobbySoundtrackChanged;
@@ -152,17 +152,31 @@ public sealed partial class ContentAudioSystem
     }
 
     /// <summary>
-    /// Palmtree: switches the lobby soundtrack to a single shell-map track while the live viewport
-    /// is visible, then restores the normal lobby playlist. Volume/enabled CVars are respected by
-    /// the normal lobby-music path.
+    /// Palmtree: switches the lobby soundtrack to the shell-map scenario's playlist while the live
+    /// viewport is visible, then restores the normal lobby playlist. The scenario playlist is
+    /// shuffled on activation so tracks rotate in a random order. Volume/enabled CVars are
+    /// respected by the normal lobby-music path.
     /// </summary>
-    public void SetShellMapMusic(bool active, string? track)
+    public void SetShellMapMusic(bool active, string[]? playlist)
     {
-        if (_shellMapMusicActive == active && _shellMapTrack == track)
-            return;
+        var next = active && playlist is { Length: > 0 }
+            ? playlist.ToArray()
+            : null;
+
+        if (_shellMapMusicActive == active)
+        {
+            if (_shellMapPlaylist == null && next == null)
+                return;
+
+            if (_shellMapPlaylist != null && next != null && _shellMapPlaylist.SequenceEqual(next))
+                return;
+        }
 
         _shellMapMusicActive = active;
-        _shellMapTrack = track;
+        _shellMapPlaylist = next;
+
+        if (next != null)
+            _random.Shuffle(next);
 
         EndLobbyMusic();
 
@@ -172,8 +186,8 @@ public sealed partial class ContentAudioSystem
 
     private string[]? GetEffectiveLobbyPlaylist()
     {
-        if (_shellMapMusicActive && _shellMapTrack != null)
-            return new[] { _shellMapTrack };
+        if (_shellMapMusicActive && _shellMapPlaylist is { Length: > 0 })
+            return _shellMapPlaylist;
 
         return _lobbyPlaylist;
     }

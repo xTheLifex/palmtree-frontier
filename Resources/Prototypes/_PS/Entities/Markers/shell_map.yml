@@ -1,5 +1,5 @@
 - type: entity
-  id: ShellMapHostileSpawnMarker
+  id: ShellMapDefenseHostileSpawnMarker
   parent: MarkerBase
   name: shell map hostile spawn marker
   components:
@@ -9,8 +9,8 @@
     state: red
 
 - type: entity
-  id: ShellMapHostileSpawnMarkerXeno
-  parent: ShellMapHostileSpawnMarker
+  id: ShellMapDefenseHostileSpawnMarkerXeno
+  parent: ShellMapDefenseHostileSpawnMarker
   name: shell map hostile spawn marker (xeno)
   components:
   - type: ShellMapHostileSpawnMarker
@@ -18,8 +18,8 @@
     faction: Xeno
 
 - type: entity
-  id: ShellMapHostileSpawnMarkerSyndicate
-  parent: ShellMapHostileSpawnMarker
+  id: ShellMapDefenseHostileSpawnMarkerSyndicate
+  parent: ShellMapDefenseHostileSpawnMarker
   name: shell map hostile spawn marker (syndicate)
   components:
   - type: ShellMapHostileSpawnMarker
@@ -31,8 +31,8 @@
 # Marker colors: red = hostile spawn, green = friendly spawn, blue = camera,
 # pink = NPC goal/pathfind.
 - type: entity
-  id: ShellMapFriendlySpawnMarker
-  parent: ShellMapHostileSpawnMarker
+  id: ShellMapDefenseFriendlySpawnMarker
+  parent: ShellMapDefenseHostileSpawnMarker
   name: shell map friendly spawn marker
   components:
   - type: ShellMapHostileSpawnMarker
@@ -45,31 +45,31 @@
     state: green
 
 - type: entity
-  id: ShellMapFriendlySpawnMarkerStatic
-  parent: ShellMapFriendlySpawnMarker
+  id: ShellMapDefenseFriendlySpawnMarkerStatic
+  parent: ShellMapDefenseFriendlySpawnMarker
   name: shell map friendly spawn marker (static)
   components:
   - type: ShellMapHostileSpawnMarker
     static: true
 
 - type: entity
-  id: ShellMapFriendlySpawnMarkerGodmode
-  parent: ShellMapFriendlySpawnMarker
+  id: ShellMapDefenseFriendlySpawnMarkerGodmode
+  parent: ShellMapDefenseFriendlySpawnMarker
   name: shell map friendly spawn marker (godmode)
   components:
   - type: ShellMapHostileSpawnMarker
     godmode: true
 
 - type: entity
-  id: ShellMapFriendlySpawnMarkerGodmodeStatic
-  parent: ShellMapFriendlySpawnMarkerGodmode
+  id: ShellMapDefenseFriendlySpawnMarkerGodmodeStatic
+  parent: ShellMapDefenseFriendlySpawnMarkerGodmode
   name: shell map friendly spawn marker (godmode, static)
   components:
   - type: ShellMapHostileSpawnMarker
     static: true
 
 - type: entity
-  id: ShellMapFriendlyRespawnMarker
+  id: ShellMapDefenseFriendlyRespawnMarker
   parent: MarkerBase
   name: shell map friendly respawn marker
   components:
@@ -78,7 +78,7 @@
     state: green
 
 - type: entity
-  id: ShellMapNpcGoalMarker
+  id: ShellMapDefenseNpcGoalMarker
   parent: MarkerBase
   name: shell map NPC goal marker
   components:
@@ -87,7 +87,7 @@
     state: pink
 
 - type: entity
-  id: ShellMapCameraPointMarker
+  id: ShellMapDefenseCameraPointMarker
   parent: MarkerBase
   name: shell map camera point marker
   components:

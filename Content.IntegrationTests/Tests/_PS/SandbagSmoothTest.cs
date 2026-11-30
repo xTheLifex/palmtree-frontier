@@ -33,9 +33,9 @@ public sealed class SandbagSmoothTest
 
             sandbags = new[]
             {
-                entMan.SpawnEntity("ShellMapSandbags", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f))),
-                entMan.SpawnEntity("ShellMapSandbags", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f))),
-                entMan.SpawnEntity("ShellMapSandbags", new EntityCoordinates(grid, new Vector2(2.5f, 0.5f))),
+                entMan.SpawnEntity("ShellMapDefenseSandbags", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f))),
+                entMan.SpawnEntity("ShellMapDefenseSandbags", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f))),
+                entMan.SpawnEntity("ShellMapDefenseSandbags", new EntityCoordinates(grid, new Vector2(2.5f, 0.5f))),
             };
         });
 

@@ -1,3 +1,5 @@
+using Robust.Shared.Utility;
+
 namespace Content.Server._PS.ShellMap.Components;
 
 /// <summary>
@@ -32,6 +34,12 @@ public sealed partial class ShellMapActorComponent : Component
     /// Active-time deadline for the next voice line.
     /// </summary>
     public TimeSpan NextVoiceAt;
+
+    /// <summary>
+    /// Voice-line paths this actor used most recently, oldest first. Used to avoid repeating its
+    /// last two callouts.
+    /// </summary>
+    public List<string> RecentVoiceLines = new();
 
     /// <summary>
     /// Once this actor reaches its assigned marker/goal, anchor it and stop moving.

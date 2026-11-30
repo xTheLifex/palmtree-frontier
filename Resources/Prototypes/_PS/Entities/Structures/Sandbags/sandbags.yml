@@ -1,5 +1,5 @@
 - type: entity
-  id: ShellMapSandbags
+  id: ShellMapDefenseSandbags
   parent: BaseStructure
   name: sandbags
   description: Bags of sand. They block movement, but bullets fly over them.

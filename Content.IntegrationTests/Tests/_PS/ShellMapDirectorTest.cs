@@ -8,6 +8,7 @@ using Content.Server._PS.ShellMap.Components;
 using Content.Server._NF.GC.Components;
 using Content.Shared._PS.ShellMap.Components;
 using Content.Shared.Doors.Components;
+using Content.Shared.Light.Components;
 using NUnit.Framework;
 using Robust.Server.GameObjects;
 using Robust.Shared.GameObjects;
@@ -124,6 +125,16 @@ public sealed class ShellMapDirectorTest
             }
 
             Assert.That(godmodeTurrets, Is.EqualTo(6), "shell-map turrets are not godmoded");
+
+            var lightQuery = entMan.AllEntityQueryEnumerator<PoweredLightComponent, GodmodeComponent, TransformComponent>();
+            var godmodeLights = 0;
+            while (lightQuery.MoveNext(out _, out _, out var xform))
+            {
+                if (xform.MapID == mapId)
+                    godmodeLights++;
+            }
+
+            Assert.That(godmodeLights, Is.GreaterThan(0), "shell-map lights are not godmoded");
         });
 
         await pair.CleanReturnAsync();

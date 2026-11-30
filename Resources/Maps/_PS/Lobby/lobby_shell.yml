@@ -35,7 +35,7 @@ entities:
   - uid: 1
     components:
     - type: MetaData
-      name: Shell map
+      name: Defense shell map
     - type: Transform
     - type: Map
       mapPaused: True
@@ -3034,7 +3034,7 @@ entities:
     - type: Transform
       pos: 36.5,-17.5
       parent: 2
-- proto: ShellMapAirlock
+- proto: ShellMapDefenseAirlock
   entities:
   - uid: 23
     components:
@@ -3072,7 +3072,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 32.5,-18.5
       parent: 2
-- proto: ShellMapCameraPointMarker
+- proto: ShellMapDefenseCameraPointMarker
   entities:
   - uid: 383
     components:
@@ -3098,7 +3098,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 21.5,-15.5
       parent: 2
-- proto: ShellMapFriendlyRespawnMarker
+- proto: ShellMapDefenseFriendlyRespawnMarker
   entities:
   - uid: 920
     components:
@@ -3110,7 +3110,7 @@ entities:
     - type: Transform
       pos: 4.5,-34.5
       parent: 2
-- proto: ShellMapFriendlySpawnMarkerGodmodeStatic
+- proto: ShellMapDefenseFriendlySpawnMarkerGodmodeStatic
   entities:
   - uid: 393
     components:
@@ -3146,7 +3146,7 @@ entities:
     - type: Transform
       pos: 22.5,-15.5
       parent: 2
-- proto: ShellMapFriendlySpawnMarkerStatic
+- proto: ShellMapDefenseFriendlySpawnMarkerStatic
   entities:
   - uid: 392
     components:
@@ -3190,7 +3190,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 12.5,-16.5
       parent: 2
-- proto: ShellMapHostileSpawnMarkerSyndicate
+- proto: ShellMapDefenseHostileSpawnMarkerSyndicate
   entities:
   - uid: 379
     components:
@@ -3226,7 +3226,7 @@ entities:
     - type: Transform
       pos: 48.5,-20.5
       parent: 2
-- proto: ShellMapNpcGoalMarker
+- proto: ShellMapDefenseNpcGoalMarker
   entities:
   - uid: 387
     components:
@@ -3252,7 +3252,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 17.5,-23.5
       parent: 2
-- proto: ShellMapSandbags
+- proto: ShellMapDefenseSandbags
   entities:
   - uid: 536
     components:

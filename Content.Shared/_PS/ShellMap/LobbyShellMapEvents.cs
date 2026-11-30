@@ -13,10 +13,22 @@ public sealed class LobbyShellMapStateEvent : EntityEventArgs
     public NetEntity Camera { get; }
     public bool Active { get; }
 
-    public LobbyShellMapStateEvent(NetEntity camera, bool active)
+    /// <summary>
+    /// Optional lobby music playlist for this shell-map scenario. Empty keeps the normal playlist.
+    /// </summary>
+    public string[] Music { get; }
+
+    /// <summary>
+    /// Presentation zoom for the shell-map camera.
+    /// </summary>
+    public float Zoom { get; }
+
+    public LobbyShellMapStateEvent(NetEntity camera, bool active, string[]? music = null, float zoom = 0.25f)
     {
         Camera = camera;
         Active = active;
+        Music = music ?? Array.Empty<string>();
+        Zoom = zoom;
     }
 }
 
@@ -33,6 +45,21 @@ public sealed class LobbyShellMapFadeEvent : EntityEventArgs
     {
         FadeOut = fadeOut;
         Duration = duration;
+    }
+}
+
+/// <summary>
+/// Client preference: stop sending shell-map positional audio for this session while keeping lobby
+/// music. Sent when the mute option changes and whenever the client joins the lobby.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class LobbyShellMapMuteSoundsEvent : EntityEventArgs
+{
+    public bool Muted { get; }
+
+    public LobbyShellMapMuteSoundsEvent(bool muted)
+    {
+        Muted = muted;
     }
 }
 
