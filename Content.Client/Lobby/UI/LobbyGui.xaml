@@ -50,7 +50,10 @@
                 <Label Name="ServerName"
                        Access="Public"
                        StyleClasses="LabelHeadingBigger"
-                       HorizontalAlignment="Center" />
+                       HorizontalAlignment="Center"
+                       HorizontalExpand="True"
+                       Align="Center"
+                       ClipText="True" />
                 <Label Name="StartTime"
                        Access="Public"
                        HorizontalAlignment="Center"

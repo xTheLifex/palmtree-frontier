@@ -28,6 +28,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
+using Content.Shared.Tag;
 using Robust.Server.GameStates;
 using Robust.Server.GameObjects;
 using Robust.Server.Player;
@@ -105,6 +106,7 @@ public sealed class LobbyShellMapSystem : EntitySystem
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly NpcFactionSystem _npcFaction = default!;
     [Dependency] private readonly BatterySystem _battery = default!;
+    [Dependency] private readonly TagSystem _tag = default!;
 
     private readonly List<EntityUid> _cameraMarkers = new();
     private readonly List<HostileSpawner> _hostileSpawners = new();
@@ -407,6 +409,7 @@ public sealed class LobbyShellMapSystem : EntitySystem
         SetupAirlocks();
         ApplyMobExemptions();
         MakeLightsInvulnerable();
+        MakeWallsIndestructible();
         SpawnCamera();
         AddExistingLobbyViewers();
     }
@@ -1250,6 +1253,16 @@ public sealed class LobbyShellMapSystem : EntitySystem
         while (pointLights.MoveNext(out var uid, out _, out var xform))
         {
             if (xform.MapID == _mapId)
+                EnsureComp<GodmodeComponent>(uid);
+        }
+    }
+
+    private void MakeWallsIndestructible()
+    {
+        var query = AllEntityQuery<TagComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.MapID == _mapId && _tag.HasTag(uid, "Wall"))
                 EnsureComp<GodmodeComponent>(uid);
         }
     }

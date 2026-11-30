@@ -9,6 +9,7 @@ using Content.Server._NF.GC.Components;
 using Content.Shared._PS.ShellMap.Components;
 using Content.Shared.Doors.Components;
 using Content.Shared.Light.Components;
+using Content.Shared.Tag;
 using NUnit.Framework;
 using Robust.Server.GameObjects;
 using Robust.Shared.GameObjects;
@@ -135,6 +136,17 @@ public sealed class ShellMapDirectorTest
             }
 
             Assert.That(godmodeLights, Is.GreaterThan(0), "shell-map lights are not godmoded");
+
+            var wallQuery = entMan.AllEntityQueryEnumerator<TagComponent, GodmodeComponent, TransformComponent>();
+            var tagSystem = server.System<TagSystem>();
+            var godmodeWalls = 0;
+            while (wallQuery.MoveNext(out var uid, out _, out _, out var xform))
+            {
+                if (xform.MapID == mapId && tagSystem.HasTag(uid, "Wall"))
+                    godmodeWalls++;
+            }
+
+            Assert.That(godmodeWalls, Is.GreaterThan(0), "shell-map walls are not godmoded");
         });
 
         await pair.CleanReturnAsync();
