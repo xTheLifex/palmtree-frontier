@@ -2457,3 +2457,13 @@ Entries:
   time: '2026-11-30T00:06:29.0000000+00:00'
   url: >-
     https://github.com/xTheLifex/palmtree-frontier/commit/aaa90dcb789f2d01dc38c1f482ce5be5bc545105
+- author: xTheLifex
+  changes:
+    - type: Fix
+      message: Long server names no longer overflow the lobby menu.
+    - type: Fix
+      message: Shell-map walls are now indestructible.
+  id: 90167
+  time: '2026-11-30T00:26:31.0000000+00:00'
+  url: >-
+    https://github.com/xTheLifex/palmtree-frontier/commit/d68f5ac83d089ee4e989876ec8338d724531345e
