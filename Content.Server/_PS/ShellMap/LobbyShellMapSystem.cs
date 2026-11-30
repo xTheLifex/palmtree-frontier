@@ -1,12 +1,15 @@
+using System;
 using System.Linq;
 using System.Numerics;
 using Content.Server._PS.ShellMap.Components;
 using Content.Server._NF.GC.Components;
 using Content.Server.Atmos.Components;
 using Content.Server.Body.Components;
+using Content.Server.Buckle.Systems;
 using Content.Server.Decals;
 using Content.Shared.Decals;
 using Content.Server.GameTicking;
+using Content.Server.Hands.Systems;
 using Content.Server.NPC.Components;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
@@ -17,8 +20,15 @@ using Content.Shared._PS.ShellMap.Components;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.Atmos.Components;
+using Content.Shared.Buckle.Components;
 using Content.Shared.Damage.Components;
 using Content.Shared.GameTicking;
+using Content.Shared.Gravity;
+using Content.Shared.Hands.Components;
+using Content.Shared.Maps;
+using Content.Shared.Parallax;
+using Content.Shared.Physics;
+using Content.Shared._NF.Atmos.Components;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Doors.Components;
 using Content.Shared.Doors.Systems;
@@ -86,6 +96,74 @@ public sealed class LobbyShellMapSystem : EntitySystem
     private static readonly TimeSpan VoiceAttemptMin = TimeSpan.FromSeconds(1.5);
     private static readonly TimeSpan VoiceAttemptMax = TimeSpan.FromSeconds(3.5);
     private static readonly TimeSpan VoiceRetryDelay = TimeSpan.FromSeconds(0.5);
+    private static readonly TimeSpan BeachMatchMin = TimeSpan.FromSeconds(40);
+    private static readonly TimeSpan BeachMatchMax = TimeSpan.FromSeconds(140);
+    private static readonly TimeSpan BeachCooldownMin = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan BeachCooldownMax = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan BeachThrowMin = TimeSpan.FromSeconds(1.2);
+    private static readonly TimeSpan BeachThrowMax = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan BeachBallSettleDelay = TimeSpan.FromSeconds(1.5);
+    private static readonly TimeSpan BarDecisionMin = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan BarDecisionMax = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan BarCooldown = TimeSpan.FromSeconds(120);
+    private static readonly TimeSpan BarDrinkDelay = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan BarLeftoverDelay = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan PointOfInterestDispatchMin = TimeSpan.FromSeconds(25);
+    private static readonly TimeSpan PointOfInterestDispatchMax = TimeSpan.FromSeconds(60);
+
+    private const float WanderRadiusMin = 5f;
+    private const float WanderRadiusMax = 14f;
+    private const int WanderAttempts = 12;
+
+    private static readonly EntProtoId[] GenericCivilianPrototypes =
+    {
+        "ShellMapMobCivilianHuman",
+        "ShellMapMobCivilianVulpkanin",
+        "ShellMapMobCivilianAnthromorph",
+    };
+
+    private static readonly EntProtoId[] NfsdCivilianPrototypes =
+    {
+        "ShellMapMobNfsdHuman",
+        "ShellMapMobNfsdVulpkanin",
+        "ShellMapMobNfsdAnthromorph",
+    };
+
+    private static readonly EntProtoId[] BeachCivilianPrototypes =
+    {
+        "ShellMapMobBeachCivilianHuman",
+        "ShellMapMobBeachCivilianVulpkanin",
+        "ShellMapMobBeachCivilianAnthromorph",
+    };
+
+    private static readonly EntProtoId[] NudistMalePrototypes =
+    {
+        "ShellMapMobNudistMaleHuman",
+        "ShellMapMobNudistMaleVulpkanin",
+        "ShellMapMobNudistMaleAnthromorph",
+    };
+
+    private static readonly EntProtoId[] NudistFemalePrototypes =
+    {
+        "ShellMapMobNudistFemaleHuman",
+        "ShellMapMobNudistFemaleVulpkanin",
+        "ShellMapMobNudistFemaleAnthromorph",
+    };
+
+    private static readonly EntProtoId[] BartenderPrototypes =
+    {
+        "ShellMapMobBartenderHuman",
+        "ShellMapMobBartenderVulpkanin",
+        "ShellMapMobBartenderAnthromorph",
+    };
+
+    private static readonly EntProtoId[] BarDrinkPrototypes =
+    {
+        "DrinkSpaceUpGlass",
+        "DrinkLemonadeGlass",
+        "DrinkIcedTeaGlass",
+        "DrinkCoconutWaterGlass",
+    };
 
     [Dependency] private readonly IConfigurationManager _cfg = default!;
     [Dependency] private readonly IResourceManager _resourceManager = default!;
@@ -98,6 +176,7 @@ public sealed class LobbyShellMapSystem : EntitySystem
     [Dependency] private readonly DecalSystem _decals = default!;
     [Dependency] private readonly MapLoaderSystem _mapLoader = default!;
     [Dependency] private readonly SharedMapSystem _map = default!;
+    [Dependency] private readonly TurfSystem _turf = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly SharedViewSubscriberSystem _viewSubscriber = default!;
     [Dependency] private readonly SharedDoorSystem _door = default!;
@@ -107,6 +186,8 @@ public sealed class LobbyShellMapSystem : EntitySystem
     [Dependency] private readonly NpcFactionSystem _npcFaction = default!;
     [Dependency] private readonly BatterySystem _battery = default!;
     [Dependency] private readonly TagSystem _tag = default!;
+    [Dependency] private readonly BuckleSystem _buckle = default!;
+    [Dependency] private readonly HandsSystem _hands = default!;
 
     private readonly List<EntityUid> _cameraMarkers = new();
     private readonly List<HostileSpawner> _hostileSpawners = new();
@@ -114,6 +195,13 @@ public sealed class LobbyShellMapSystem : EntitySystem
     private readonly Dictionary<EntityUid, FriendlySpawner> _friendlyByMarker = new();
     private readonly List<EntityUid> _friendlyRespawnMarkers = new();
     private readonly List<EntityUid> _goalMarkers = new();
+    private readonly List<CivilianSpawner> _civilianSpawners = new();
+    private readonly List<EntityUid> _pointOfInterestMarkers = new();
+    private readonly List<EntityUid> _nudistMarkers = new();
+    private readonly List<BarSpot> _barSpots = new();
+    private readonly List<EntityUid> _bartenderMarkers = new();
+    private readonly List<EntityUid> _bartenders = new();
+    private readonly List<BarLeftover> _barLeftovers = new();
     private readonly Dictionary<EntityUid, TimeSpan> _debris = new();
     private readonly HashSet<EntityUid> _initialEntities = new();
     private readonly HashSet<ICommonSession> _lobbySessions = new();
@@ -122,7 +210,6 @@ public sealed class LobbyShellMapSystem : EntitySystem
     private readonly HashSet<ICommonSession> _mutedAudioSessions = new();
     private readonly List<ActiveVoice> _activeVoices = new();
     private readonly List<string> _recentVoiceLines = new();
-    private bool _filteringShellMapAudio;
 
     private ISawmill _sawmill = default!;
     private MapId _mapId = MapId.Nullspace;
@@ -130,6 +217,20 @@ public sealed class LobbyShellMapSystem : EntitySystem
     private EntityUid _gridUid;
     private EntityUid? _camera;
     private EntityUid? _focus;
+    private EntityUid? _beachDivider;
+    private EntityUid? _beachTeamA;
+    private EntityUid? _beachTeamB;
+    private EntityUid? _beachBall;
+    private EntityUid? _beachPlayerA;
+    private EntityUid? _beachPlayerB;
+    private EntityUid? _beachBallHolder;
+    private EntityUid? _beachBallReceiver;
+    private TimeSpan _beachThrowAt;
+    private TimeSpan _beachBallSettleAt;
+    private bool _beachMatchActive;
+    private TimeSpan _beachMatchEnd;
+    private TimeSpan _nextBeachMatch;
+    private TimeSpan _nextPointOfInterestAt;
     private EntityUid? _fallbackGoalMarker;
     private bool _fallbackFadePending;
     private TimeSpan _fallbackFadeEnd;
@@ -168,6 +269,28 @@ public sealed class LobbyShellMapSystem : EntitySystem
         public TimeSpan WaveStart;
         public TimeSpan NextWaveAt;
         public bool WaveActive;
+    }
+
+    private sealed class CivilianSpawner
+    {
+        public EntityUid Marker;
+        public ShellMapCivilianType Type;
+        public bool Static;
+        public EntityUid? Actor;
+    }
+
+    private sealed class BarSpot
+    {
+        public EntityUid Marker;
+        public EntityUid? Chair;
+        public EntityUid? Counter;
+        public EntityUid? Occupant;
+    }
+
+    private sealed class BarLeftover
+    {
+        public EntityUid Uid;
+        public TimeSpan DeleteAt;
     }
 
     private sealed class FriendlySpawner
@@ -395,6 +518,11 @@ public sealed class LobbyShellMapSystem : EntitySystem
         }
 
         _map.SetPaused(_mapId, true);
+        ApplyMapEnvironment();
+
+        if (_scenario.AmbientLight is { } ambientLight)
+            _map.SetAmbientLight(_mapId, ambientLight);
+
         _sawmill.Info($"Loaded lobby shell map '{mapPath}' (scenario {_scenario.ID}, map {_mapId}).");
 
         // The NF deletion census normally only walks the default and FTL maps, but the shell map
@@ -495,6 +623,95 @@ public sealed class LobbyShellMapSystem : EntitySystem
                 _goalMarkers.Add(uid);
         }
 
+        var civilianQuery = AllEntityQuery<ShellMapCivilianSpawnMarkerComponent, TransformComponent>();
+        while (civilianQuery.MoveNext(out var uid, out var marker, out var xform))
+        {
+            if (xform.MapID != _mapId)
+                continue;
+
+            _civilianSpawners.Add(new CivilianSpawner
+            {
+                Marker = uid,
+                Type = marker.CivilianType,
+                Static = marker.Static,
+            });
+        }
+
+        var pointOfInterestQuery = AllEntityQuery<ShellMapCivilianPointOfInterestMarkerComponent, TransformComponent>();
+        while (pointOfInterestQuery.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.MapID == _mapId)
+                _pointOfInterestMarkers.Add(uid);
+        }
+
+        var nudistQuery = AllEntityQuery<ShellMapNudistSpawnMarkerComponent, TransformComponent>();
+        while (nudistQuery.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.MapID == _mapId)
+                _nudistMarkers.Add(uid);
+        }
+
+        var dividerQuery = AllEntityQuery<ShellMapBeachDividerMarkerComponent, TransformComponent>();
+        while (dividerQuery.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.MapID == _mapId)
+            {
+                _beachDivider ??= uid;
+                break;
+            }
+        }
+
+        var teamQuery = AllEntityQuery<ShellMapBeachTeamMarkerComponent, TransformComponent>();
+        while (teamQuery.MoveNext(out var uid, out var team, out var xform))
+        {
+            if (xform.MapID != _mapId)
+                continue;
+
+            if (team.Team == ShellMapBeachTeam.A)
+                _beachTeamA ??= uid;
+            else
+                _beachTeamB ??= uid;
+        }
+
+        var bartenderQuery = AllEntityQuery<ShellMapBartenderSpawnMarkerComponent, TransformComponent>();
+        while (bartenderQuery.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.MapID == _mapId)
+                _bartenderMarkers.Add(uid);
+        }
+
+        var barSpotQuery = AllEntityQuery<ShellMapBarCustomerMarkerComponent, TransformComponent>();
+        while (barSpotQuery.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.MapID != _mapId)
+                continue;
+
+            var spot = new BarSpot
+            {
+                Marker = uid,
+                Chair = FindBarChair(uid),
+                Counter = FindBarCounter(uid),
+            };
+
+            if (spot.Chair == null || spot.Counter == null)
+            {
+                _sawmill.Warning(
+                    $"Bar customer marker {ToPrettyString(uid)} could not find a nearby chair or counter.");
+            }
+
+            _barSpots.Add(spot);
+        }
+
+        var beachBallQuery = AllEntityQuery<ShellMapBeachBallComponent, TransformComponent>();
+        while (beachBallQuery.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.MapID == _mapId)
+            {
+                _beachBall ??= uid;
+                break;
+            }
+        }
+
         if (_gridUid == default)
         {
             var anyMarker = _cameraMarkers.FirstOrDefault();
@@ -578,8 +795,25 @@ public sealed class LobbyShellMapSystem : EntitySystem
 
     private void StartPassiveDirector()
     {
-        // WIP: beach-specific passive behavior goes here once it is designed.
-        _sawmill.Info($"Passive director started for shell map scenario '{_scenario?.ID}' (no behavior yet).");
+        foreach (var spawner in _civilianSpawners)
+            SpawnCivilian(spawner);
+
+        foreach (var marker in _bartenderMarkers)
+            SpawnBartender(marker);
+
+        foreach (var marker in _nudistMarkers)
+            SpawnNudist(marker);
+
+        _nextBeachMatch = _activeTime + RandomDuration(BeachMatchMin, BeachMatchMax);
+        _nextPointOfInterestAt = _activeTime + RandomDuration(
+            PointOfInterestDispatchMin, PointOfInterestDispatchMax);
+
+        _sawmill.Info(
+            $"Passive director started ({_civilianSpawners.Count} civilian markers, " +
+            $"{_pointOfInterestMarkers.Count} point-of-interest markers, " +
+            $"{_nudistMarkers.Count} nudist markers, " +
+            $"{_bartenderMarkers.Count} bartender markers, " +
+            $"{(_beachBall != null && _beachTeamA != null && _beachTeamB != null ? "beach ball ready" : "beach ball incomplete")}).");
     }
 
     private void UpdateDefenseDirector()
@@ -593,7 +827,790 @@ public sealed class LobbyShellMapSystem : EntitySystem
 
     private void UpdatePassiveDirector()
     {
-        // WIP: beach-specific passive behavior goes here once it is designed.
+        UpdateBeachMatch();
+        UpdateBarLeftovers();
+        UpdateBartenders();
+        UpdatePointOfInterest();
+
+        var query = EntityQueryEnumerator<ShellMapCivilianComponent, MobStateComponent>();
+        while (query.MoveNext(out var uid, out var civilian, out var mob))
+        {
+            if (!IsAlive(uid, mob))
+                continue;
+
+            if (civilian.Static)
+            {
+                UpdateStaticCivilian(uid, civilian);
+                continue;
+            }
+
+            if (civilian.BarState != ShellMapBarState.None)
+            {
+                UpdateBarCivilian(uid, civilian);
+                continue;
+            }
+
+            if (civilian.InBeachMatch && _beachMatchActive)
+            {
+                UpdateBeachPlayer(uid, civilian);
+                continue;
+            }
+
+            if (civilian.PointOfInterest == null &&
+                _activeTime >= civilian.NextBarDecisionAt &&
+                _bartenders.Count > 0)
+            {
+                civilian.NextBarDecisionAt = _activeTime + RandomDuration(BarDecisionMin, BarDecisionMax);
+
+                if (_random.Prob(0.25f) && TryStartBarVisit(uid, civilian))
+                    continue;
+            }
+
+            UpdateWanderingCivilian(uid, civilian);
+        }
+    }
+
+    private void SpawnCivilian(CivilianSpawner spawner)
+    {
+        if (!_entManager.EntityExists(spawner.Marker))
+            return;
+
+        var prototypes = spawner.Type switch
+        {
+            ShellMapCivilianType.NFSD => NfsdCivilianPrototypes,
+            ShellMapCivilianType.Beach => BeachCivilianPrototypes,
+            _ => GenericCivilianPrototypes,
+        };
+
+        var coordinates = Transform(spawner.Marker).Coordinates;
+        var uid = _entManager.SpawnEntity(_random.Pick(prototypes), coordinates);
+
+        var actor = EnsureComp<ShellMapActorComponent>(uid);
+        actor.Friendly = true;
+        actor.Static = spawner.Static;
+        actor.Godmode = true;
+        actor.InitialSpawn = true;
+
+        StripAtmos(uid);
+        EnsureComp<DeletionCensusExemptComponent>(uid);
+        ApplyFaction(uid, "NanoTrasen");
+        ApplyActorState(uid, actor);
+
+        var civilian = EnsureComp<ShellMapCivilianComponent>(uid);
+        civilian.Type = spawner.Type;
+        civilian.Static = spawner.Static;
+        civilian.NextLookAt = _activeTime + RandomDuration(TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(7));
+        civilian.NextBarDecisionAt = _activeTime + RandomDuration(BarDecisionMin, BarDecisionMax);
+
+        if (spawner.Static)
+        {
+            _transform.AnchorEntity(uid);
+            actor.AnchoredAtGoal = true;
+        }
+        else
+        {
+            AssignWanderGoal(uid, civilian);
+        }
+
+        spawner.Actor = uid;
+    }
+
+    private void SpawnNudist(EntityUid marker)
+    {
+        if (!_entManager.EntityExists(marker) ||
+            !TryComp<ShellMapNudistSpawnMarkerComponent>(marker, out var nudist))
+        {
+            return;
+        }
+
+        var prototypes = nudist.Sex == ShellMapNudistSex.Male
+            ? NudistMalePrototypes
+            : NudistFemalePrototypes;
+
+        var uid = _entManager.SpawnEntity(_random.Pick(prototypes), Transform(marker).Coordinates);
+
+        var actor = EnsureComp<ShellMapActorComponent>(uid);
+        actor.Friendly = true;
+        actor.Static = false;
+        actor.Godmode = true;
+        actor.InitialSpawn = true;
+
+        StripAtmos(uid);
+        EnsureComp<DeletionCensusExemptComponent>(uid);
+        ApplyFaction(uid, "NanoTrasen");
+        ApplyActorState(uid, actor);
+
+        var civilian = EnsureComp<ShellMapCivilianComponent>(uid);
+        civilian.Type = ShellMapCivilianType.Beach;
+        civilian.Static = false;
+        civilian.NextLookAt = _activeTime + RandomDuration(TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(7));
+        civilian.NextBarDecisionAt = _activeTime + RandomDuration(BarDecisionMin, BarDecisionMax);
+        AssignWanderGoal(uid, civilian);
+    }
+
+    private void UpdateStaticCivilian(EntityUid uid, ShellMapCivilianComponent civilian)
+    {
+        if (_activeTime < civilian.NextLookAt)
+            return;
+
+        civilian.NextLookAt = _activeTime + RandomDuration(TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(7));
+        _transform.SetLocalRotation(uid, new Angle(_random.Next(4) * MathHelper.PiOver2));
+    }
+
+    private void UpdateWanderingCivilian(EntityUid uid, ShellMapCivilianComponent civilian)
+    {
+        if (civilian.PointOfInterest is { } pointOfInterest)
+        {
+            UpdatePointOfInterestVisit(uid, civilian, pointOfInterest);
+            return;
+        }
+
+        if (!TryComp<ShellMapGoalComponent>(uid, out var goal) || goal.Reached)
+            AssignWanderGoal(uid, civilian);
+    }
+
+    private void UpdatePointOfInterestVisit(
+        EntityUid uid,
+        ShellMapCivilianComponent civilian,
+        EntityUid marker)
+    {
+        if (!_entManager.EntityExists(marker) ||
+            !TryComp<ShellMapCivilianPointOfInterestMarkerComponent>(marker, out var pointOfInterest))
+        {
+            civilian.PointOfInterest = null;
+            civilian.PoiStayUntil = TimeSpan.Zero;
+            AssignWanderGoal(uid, civilian);
+            return;
+        }
+
+        if (!TryComp<ShellMapGoalComponent>(uid, out var goal) || !goal.Reached)
+            return;
+
+        if (civilian.PoiStayUntil == TimeSpan.Zero)
+        {
+            civilian.PoiStayUntil = _activeTime + pointOfInterest.StayTime;
+            return;
+        }
+
+        if (_activeTime < civilian.PoiStayUntil)
+            return;
+
+        civilian.PointOfInterest = null;
+        civilian.PoiStayUntil = TimeSpan.Zero;
+        AssignWanderGoal(uid, civilian);
+    }
+
+    private void UpdatePointOfInterest()
+    {
+        if (_activeTime < _nextPointOfInterestAt)
+            return;
+
+        _nextPointOfInterestAt = _activeTime + RandomDuration(
+            PointOfInterestDispatchMin, PointOfInterestDispatchMax);
+
+        var availableMarkers = _pointOfInterestMarkers
+            .Where(_entManager.EntityExists)
+            .ToList();
+        if (availableMarkers.Count == 0)
+            return;
+
+        var candidates = new List<EntityUid>();
+        var query = EntityQueryEnumerator<ShellMapCivilianComponent, MobStateComponent>();
+        while (query.MoveNext(out var uid, out var civilian, out var mob))
+        {
+            if (civilian.Static ||
+                civilian.PointOfInterest != null ||
+                civilian.BarState != ShellMapBarState.None ||
+                civilian.InBeachMatch ||
+                !IsAlive(uid, mob))
+            {
+                continue;
+            }
+
+            candidates.Add(uid);
+        }
+
+        if (candidates.Count == 0)
+            return;
+
+        var marker = _random.Pick(availableMarkers);
+        var civilianUid = _random.Pick(candidates);
+        var selected = Comp<ShellMapCivilianComponent>(civilianUid);
+
+        selected.PointOfInterest = marker;
+        selected.PoiStayUntil = TimeSpan.Zero;
+
+        var goal = EnsureComp<ShellMapGoalComponent>(civilianUid);
+        goal.Target = Transform(marker).Coordinates;
+        goal.Marker = marker;
+        goal.Reached = false;
+
+        _sawmill.Debug(
+            $"Sending {ToPrettyString(civilianUid)} to point of interest {ToPrettyString(marker)}.");
+    }
+
+    private void AssignWanderGoal(EntityUid uid, ShellMapCivilianComponent civilian)
+    {
+        if (!TryGetWanderTarget(uid, out var target))
+            return;
+
+        var goal = EnsureComp<ShellMapGoalComponent>(uid);
+        goal.Target = target;
+        goal.Marker = null;
+        goal.Reached = false;
+    }
+
+    private bool TryGetWanderTarget(EntityUid uid, out EntityCoordinates target)
+    {
+        target = default;
+
+        var xform = Transform(uid);
+        if (xform.GridUid is not { } gridUid ||
+            !TryComp<MapGridComponent>(gridUid, out var grid) ||
+            !TryComp<TransformComponent>(gridUid, out var gridXform))
+        {
+            return false;
+        }
+
+        var origin = _transform.GetWorldPosition(xform);
+        for (var i = 0; i < WanderAttempts; i++)
+        {
+            var angle = _random.NextFloat(0f, MathF.PI * 2f);
+            var distance = _random.NextFloat(WanderRadiusMin, WanderRadiusMax);
+            var world = origin + new Vector2(MathF.Cos(angle) * distance, MathF.Sin(angle) * distance);
+            var indices = _map.WorldToTile(gridUid, grid, world);
+
+            if (!_map.TryGetTileRef(gridUid, grid, indices, out var tileRef) ||
+                tileRef.Tile.IsEmpty ||
+                _turf.IsSpace(tileRef) ||
+                _turf.IsTileBlocked(tileRef, CollisionGroup.MobMask))
+            {
+                continue;
+            }
+
+            target = _transform.ToCoordinates(
+                (gridUid, gridXform),
+                new MapCoordinates(world, xform.MapID));
+            return true;
+        }
+
+        return false;
+    }
+
+    private void UpdateBeachMatch()
+    {
+        if (_beachMatchActive)
+        {
+            if (_activeTime >= _beachMatchEnd)
+            {
+                EndBeachMatch();
+                return;
+            }
+
+            UpdateBeachBallGame();
+            return;
+        }
+
+        if (_activeTime < _nextBeachMatch)
+            return;
+
+        if (!StartBeachMatch())
+            _nextBeachMatch = _activeTime + RandomDuration(BeachMatchMin, BeachMatchMax);
+    }
+
+    private bool StartBeachMatch()
+    {
+        if (_beachDivider == null || _beachTeamA == null || _beachTeamB == null ||
+            _beachBall == null || !_entManager.EntityExists(_beachBall.Value))
+        {
+            return false;
+        }
+
+        var candidates = new List<(EntityUid Uid, ShellMapCivilianComponent Civilian, Vector2 Position)>();
+        var query = EntityQueryEnumerator<ShellMapCivilianComponent, MobStateComponent>();
+        while (query.MoveNext(out var uid, out var civilian, out var mob))
+        {
+            if (civilian.Type != ShellMapCivilianType.Beach ||
+                civilian.Static ||
+                civilian.BarState != ShellMapBarState.None ||
+                civilian.PointOfInterest != null ||
+                !IsAlive(uid, mob) ||
+                !HasComp<HandsComponent>(uid))
+            {
+                continue;
+            }
+
+            candidates.Add((uid, civilian, _transform.GetWorldPosition(uid)));
+        }
+
+        if (candidates.Count < 2)
+            return false;
+
+        var teamAPosition = _transform.GetWorldPosition(_beachTeamA.Value);
+        var teamBPosition = _transform.GetWorldPosition(_beachTeamB.Value);
+
+        var teamAPlayer = candidates
+            .OrderBy(player => Vector2.DistanceSquared(player.Position, teamAPosition))
+            .FirstOrDefault();
+        var teamBPlayer = candidates
+            .Where(player => player.Uid != teamAPlayer.Uid)
+            .OrderBy(player => Vector2.DistanceSquared(player.Position, teamBPosition))
+            .FirstOrDefault();
+
+        if (teamAPlayer.Uid == default || teamBPlayer.Uid == default)
+            return false;
+
+        PrepareBeachPlayer(teamAPlayer.Uid, teamAPlayer.Civilian, ShellMapBeachTeam.A);
+        PrepareBeachPlayer(teamBPlayer.Uid, teamBPlayer.Civilian, ShellMapBeachTeam.B);
+
+        _beachPlayerA = teamAPlayer.Uid;
+        _beachPlayerB = teamBPlayer.Uid;
+        _beachBallHolder = null;
+        _beachBallReceiver = teamAPlayer.Uid;
+        _beachThrowAt = TimeSpan.Zero;
+        _beachBallSettleAt = TimeSpan.Zero;
+
+        var ball = _beachBall.Value;
+        _transform.SetCoordinates(ball, Transform(_beachDivider.Value).Coordinates);
+        SetBeachFetchGoal(teamAPlayer.Uid, ball);
+        SetBeachGoal(teamBPlayer.Uid, teamBPlayer.Civilian);
+
+        _beachMatchActive = true;
+        _beachMatchEnd = _activeTime + RandomDuration(BeachMatchMin, BeachMatchMax);
+        _sawmill.Info($"Beach ball match started with {teamAPlayer.Uid} (team A) and {teamBPlayer.Uid} (team B).");
+        return true;
+    }
+
+    private void PrepareBeachPlayer(EntityUid uid, ShellMapCivilianComponent civilian, ShellMapBeachTeam team)
+    {
+        civilian.InBeachMatch = true;
+        civilian.BeachTeam = team;
+        civilian.PointOfInterest = null;
+        civilian.PoiStayUntil = TimeSpan.Zero;
+        civilian.NextBeachMoveAt = _activeTime;
+        RemComp<ShellMapGoalComponent>(uid);
+    }
+
+    private void UpdateBeachBallGame()
+    {
+        if (_beachBall is not { } ball ||
+            !_entManager.EntityExists(ball) ||
+            _beachPlayerA is not { } playerA ||
+            !_entManager.EntityExists(playerA) ||
+            _beachPlayerB is not { } playerB ||
+            !_entManager.EntityExists(playerB))
+        {
+            EndBeachMatch();
+            return;
+        }
+
+        if (TryGetBeachBallHolder(ball, playerA, playerB, out var holder, out var hand))
+        {
+            if (_beachBallHolder != holder)
+            {
+                _beachBallHolder = holder;
+                _beachBallReceiver = null;
+                _beachBallSettleAt = TimeSpan.Zero;
+                _hands.TrySetActiveHand(holder, hand);
+                _beachThrowAt = _activeTime + RandomDuration(BeachThrowMin, BeachThrowMax);
+            }
+
+            if (_activeTime >= _beachThrowAt)
+            {
+                var receiver = holder == playerA ? playerB : playerA;
+                RemComp<ShellMapGoalComponent>(holder);
+
+                if (_hands.ThrowHeldItem(holder, Transform(receiver).Coordinates))
+                {
+                    _beachBallHolder = null;
+                    _beachBallReceiver = receiver;
+                    _beachBallSettleAt = _activeTime + BeachBallSettleDelay;
+                }
+                else
+                {
+                    _beachThrowAt = _activeTime + TimeSpan.FromSeconds(1);
+                }
+            }
+
+            return;
+        }
+
+        _beachBallHolder = null;
+    }
+
+    private bool TryGetBeachBallHolder(
+        EntityUid ball,
+        EntityUid playerA,
+        EntityUid playerB,
+        out EntityUid holder,
+        out string? hand)
+    {
+        if (_hands.IsHolding(playerA, ball, out hand))
+        {
+            holder = playerA;
+            return true;
+        }
+
+        if (_hands.IsHolding(playerB, ball, out hand))
+        {
+            holder = playerB;
+            return true;
+        }
+
+        holder = default;
+        hand = null;
+        return false;
+    }
+
+    private void UpdateBeachPlayer(EntityUid uid, ShellMapCivilianComponent civilian)
+    {
+        if (uid == _beachBallHolder)
+            return;
+
+        if (uid == _beachBallReceiver && _beachBall is { } ball && _entManager.EntityExists(ball))
+        {
+            if (_activeTime < _beachBallSettleAt)
+            {
+                // Let the throw resolve before chasing the ball, so the receiver can catch it.
+                RemComp<ShellMapGoalComponent>(uid);
+                return;
+            }
+
+            if (TryComp<ShellMapGoalComponent>(uid, out var fetchGoal))
+            {
+                if (!fetchGoal.Reached)
+                {
+                    fetchGoal.Target = Transform(ball).Coordinates;
+                    fetchGoal.Marker = ball;
+                    return;
+                }
+
+                TryPickupBeachBall(uid, ball);
+                return;
+            }
+
+            SetBeachFetchGoal(uid, ball);
+            return;
+        }
+
+        if (!TryComp<ShellMapGoalComponent>(uid, out var goal) ||
+            (goal.Reached && _activeTime >= civilian.NextBeachMoveAt))
+        {
+            SetBeachGoal(uid, civilian);
+        }
+    }
+
+    private void SetBeachFetchGoal(EntityUid uid, EntityUid ball)
+    {
+        if (!_entManager.EntityExists(ball))
+            return;
+
+        var goal = EnsureComp<ShellMapGoalComponent>(uid);
+        goal.Target = Transform(ball).Coordinates;
+        goal.Marker = ball;
+        goal.Reached = false;
+    }
+
+    private bool TryPickupBeachBall(EntityUid uid, EntityUid ball)
+    {
+        if (!_hands.TryPickupAnyHand(uid, ball, checkActionBlocker: false))
+            return false;
+
+        if (!_hands.IsHolding(uid, ball, out var hand))
+            return false;
+
+        _hands.TrySetActiveHand(uid, hand);
+        _beachBallHolder = uid;
+        _beachBallReceiver = null;
+        _beachBallSettleAt = TimeSpan.Zero;
+        _beachThrowAt = _activeTime + RandomDuration(BeachThrowMin, BeachThrowMax);
+        RemComp<ShellMapGoalComponent>(uid);
+        return true;
+    }
+
+    private void SetBeachGoal(EntityUid uid, ShellMapCivilianComponent civilian)
+    {
+        var marker = civilian.BeachTeam == ShellMapBeachTeam.A ? _beachTeamA : _beachTeamB;
+        if (marker == null || !_entManager.EntityExists(marker.Value))
+            return;
+
+        var center = Transform(marker.Value).Coordinates;
+        var offset = new Vector2(
+            _random.NextFloat(-2f, 2f),
+            _random.NextFloat(-2f, 2f));
+
+        var goal = EnsureComp<ShellMapGoalComponent>(uid);
+        goal.Target = center.Offset(offset);
+        goal.Marker = marker.Value;
+        goal.Reached = false;
+
+        civilian.NextBeachMoveAt = _activeTime + RandomDuration(TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(5));
+    }
+
+    private void EndBeachMatch()
+    {
+        _beachMatchActive = false;
+        _nextBeachMatch = _activeTime + RandomDuration(BeachCooldownMin, BeachCooldownMax);
+
+        if (_beachBallHolder is { } holder &&
+            _beachBall is { } ball &&
+            _entManager.EntityExists(ball))
+        {
+            _hands.TryDrop(holder, ball);
+        }
+
+        _beachPlayerA = null;
+        _beachPlayerB = null;
+        _beachBallHolder = null;
+        _beachBallReceiver = null;
+        _beachThrowAt = TimeSpan.Zero;
+        _beachBallSettleAt = TimeSpan.Zero;
+
+        var query = EntityQueryEnumerator<ShellMapCivilianComponent>();
+        while (query.MoveNext(out var uid, out var civilian))
+        {
+            if (!civilian.InBeachMatch)
+                continue;
+
+            civilian.InBeachMatch = false;
+            civilian.PointOfInterest = null;
+            civilian.PoiStayUntil = TimeSpan.Zero;
+            RemComp<ShellMapGoalComponent>(uid);
+        }
+
+        _sawmill.Info("Beach ball match ended.");
+    }
+
+    private void SpawnBartender(EntityUid marker)
+    {
+        if (!_entManager.EntityExists(marker))
+            return;
+
+        var uid = _entManager.SpawnEntity(_random.Pick(BartenderPrototypes), Transform(marker).Coordinates);
+
+        var actor = EnsureComp<ShellMapActorComponent>(uid);
+        actor.Friendly = true;
+        actor.Static = true;
+        actor.Godmode = true;
+        actor.InitialSpawn = true;
+
+        StripAtmos(uid);
+        EnsureComp<DeletionCensusExemptComponent>(uid);
+        ApplyFaction(uid, "NanoTrasen");
+        ApplyActorState(uid, actor);
+
+        _transform.AnchorEntity(uid);
+        actor.AnchoredAtGoal = true;
+
+        var bartender = EnsureComp<ShellMapBartenderComponent>(uid);
+        bartender.NextLookAt = _activeTime + RandomDuration(TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(7));
+        _bartenders.Add(uid);
+    }
+
+    private void UpdateBartenders()
+    {
+        for (var i = _bartenders.Count - 1; i >= 0; i--)
+        {
+            var uid = _bartenders[i];
+            if (!_entManager.EntityExists(uid) || !IsAlive(uid))
+            {
+                _bartenders.RemoveAt(i);
+                continue;
+            }
+
+            if (!TryComp<ShellMapBartenderComponent>(uid, out var bartender) ||
+                _activeTime < bartender.NextLookAt)
+            {
+                continue;
+            }
+
+            bartender.NextLookAt = _activeTime + RandomDuration(TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(7));
+            _transform.SetLocalRotation(uid, new Angle(_random.Next(4) * MathHelper.PiOver2));
+        }
+    }
+
+    private void UpdateBarLeftovers()
+    {
+        for (var i = _barLeftovers.Count - 1; i >= 0; i--)
+        {
+            var leftover = _barLeftovers[i];
+            if (!_entManager.EntityExists(leftover.Uid))
+            {
+                _barLeftovers.RemoveAt(i);
+                continue;
+            }
+
+            if (_activeTime < leftover.DeleteAt)
+                continue;
+
+            QueueDel(leftover.Uid);
+            _barLeftovers.RemoveAt(i);
+        }
+    }
+
+    private bool TryStartBarVisit(EntityUid uid, ShellMapCivilianComponent civilian)
+    {
+        var free = _barSpots
+            .Where(spot =>
+                spot.Chair is { } chair && _entManager.EntityExists(chair) &&
+                spot.Counter is { } counter && _entManager.EntityExists(counter) &&
+                (spot.Occupant is not { } occupant ||
+                 !_entManager.EntityExists(occupant) ||
+                 !_mobState.IsAlive(occupant) ||
+                 (TryComp<ShellMapCivilianComponent>(occupant, out var occupantCivilian) &&
+                  occupantCivilian.BarState == ShellMapBarState.None)))
+            .ToList();
+
+        if (free.Count == 0)
+            return false;
+
+        var barSpot = _random.Pick(free);
+        barSpot.Occupant = uid;
+
+        civilian.BarState = ShellMapBarState.Walking;
+        civilian.BarSpotMarker = barSpot.Marker;
+        civilian.BarChair = barSpot.Chair;
+        civilian.BarCounter = barSpot.Counter;
+        civilian.PointOfInterest = null;
+        civilian.PoiStayUntil = TimeSpan.Zero;
+
+        var goal = EnsureComp<ShellMapGoalComponent>(uid);
+        goal.Target = Transform(barSpot.Chair!.Value).Coordinates;
+        goal.Marker = barSpot.Marker;
+        goal.Reached = false;
+        return true;
+    }
+
+    private void UpdateBarCivilian(EntityUid uid, ShellMapCivilianComponent civilian)
+    {
+        if (civilian.BarState == ShellMapBarState.Walking)
+        {
+            if (!TryComp<ShellMapGoalComponent>(uid, out var goal) || !goal.Reached)
+                return;
+
+            if (civilian.BarChair is not { } chair ||
+                !_entManager.EntityExists(chair) ||
+                civilian.BarCounter is not { } counter ||
+                !_entManager.EntityExists(counter) ||
+                !_buckle.TryBuckle(uid, uid, chair))
+            {
+                ResetBarVisit(uid, civilian, false);
+                return;
+            }
+
+            civilian.BarState = ShellMapBarState.Seated;
+            civilian.BarActionAt = _activeTime + BarDrinkDelay;
+            RemComp<ShellMapGoalComponent>(uid);
+
+            var drink = _entManager.SpawnEntity(
+                _random.Pick(BarDrinkPrototypes),
+                Transform(counter).Coordinates);
+
+            civilian.BarDrink = drink;
+            return;
+        }
+
+        if (civilian.BarState != ShellMapBarState.Seated || _activeTime < civilian.BarActionAt)
+            return;
+
+        FinishBarVisit(uid, civilian);
+    }
+
+    private void FinishBarVisit(EntityUid uid, ShellMapCivilianComponent civilian)
+    {
+        if (civilian.BarDrink is { } drink && _entManager.EntityExists(drink))
+            QueueDel(drink);
+
+        if (civilian.BarCounter is { } counter && _entManager.EntityExists(counter))
+        {
+            var coords = Transform(counter).Coordinates;
+            TrackBarLeftover(_entManager.SpawnEntity("DrinkGlass", coords));
+            TrackBarLeftover(_entManager.SpawnEntity("SpaceCash", coords.Offset(new Vector2(0.15f, 0.15f))));
+        }
+
+        _buckle.TryUnbuckle(uid, uid);
+        ResetBarVisit(uid, civilian, true);
+    }
+
+    private void ResetBarVisit(EntityUid uid, ShellMapCivilianComponent civilian, bool cooldown)
+    {
+        if (civilian.BarSpotMarker is { } marker)
+        {
+            var spot = _barSpots.FirstOrDefault(spot => spot.Marker == marker);
+            if (spot?.Occupant == uid)
+                spot.Occupant = null;
+        }
+
+        civilian.BarState = ShellMapBarState.None;
+        civilian.BarSpotMarker = null;
+        civilian.BarChair = null;
+        civilian.BarCounter = null;
+        civilian.BarDrink = null;
+        civilian.BarActionAt = TimeSpan.Zero;
+        civilian.NextBarDecisionAt = _activeTime + (cooldown ? BarCooldown : BarDecisionMin);
+        RemComp<ShellMapGoalComponent>(uid);
+    }
+
+    private void TrackBarLeftover(EntityUid uid)
+    {
+        _barLeftovers.Add(new BarLeftover
+        {
+            Uid = uid,
+            DeleteAt = _activeTime + BarLeftoverDelay,
+        });
+    }
+
+    private EntityUid? FindBarChair(EntityUid marker)
+    {
+        var markerPosition = _transform.GetWorldPosition(marker);
+        EntityUid? best = null;
+        var bestDistance = 1.6f;
+
+        var query = AllEntityQuery<StrapComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.MapID != _mapId)
+                continue;
+
+            var distance = Vector2.Distance(_transform.GetWorldPosition(xform), markerPosition);
+            if (distance >= bestDistance)
+                continue;
+
+            bestDistance = distance;
+            best = uid;
+        }
+
+        return best;
+    }
+
+    private EntityUid? FindBarCounter(EntityUid marker)
+    {
+        var markerPosition = _transform.GetWorldPosition(marker);
+        EntityUid? best = null;
+        var bestDistance = 2f;
+
+        var query = AllEntityQuery<MetaDataComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var meta, out var xform))
+        {
+            if (xform.MapID != _mapId || uid == marker)
+                continue;
+
+            var prototype = meta.EntityPrototype?.ID;
+            var isCounter = prototype?.Contains("Counter", StringComparison.OrdinalIgnoreCase) == true ||
+                            meta.EntityName.Contains("counter", StringComparison.OrdinalIgnoreCase);
+
+            if (!isCounter)
+                continue;
+
+            var distance = Vector2.Distance(_transform.GetWorldPosition(xform), markerPosition);
+            if (distance >= bestDistance)
+                continue;
+
+            bestDistance = distance;
+            best = uid;
+        }
+
+        return best;
     }
 
     private void UpdateHostiles()
@@ -1223,13 +2240,49 @@ public sealed class LobbyShellMapSystem : EntitySystem
         EnsureComp<GodmodeComponent>(uid);
     }
 
+    /// <summary>
+    /// Shell maps are self-contained lobby dioramas, not space stations. Force gravity on the map
+    /// and suppress the star parallax, matching how expedition maps present their own sky.
+    /// </summary>
+    private void ApplyMapEnvironment()
+    {
+        EnsureComp<AtmosDisabledMapComponent>(_mapUid);
+        RemComp<MapAtmosphereComponent>(_mapUid);
+        if (_gridUid != default)
+            RemComp<MapAtmosphereComponent>(_gridUid);
+
+        var parallax = EnsureComp<ParallaxComponent>(_mapUid);
+        parallax.Parallax = "Blank";
+        Dirty(_mapUid, parallax);
+
+        if (_gridUid != default)
+        {
+            var gravity = EnsureComp<GravityComponent>(_gridUid);
+            gravity.Enabled = true;
+            gravity.Inherent = true;
+            Dirty(_gridUid, gravity);
+        }
+
+        var mapGravity = EnsureComp<GravityComponent>(_mapUid);
+        mapGravity.Enabled = true;
+        mapGravity.Inherent = true;
+        Dirty(_mapUid, mapGravity);
+    }
+
+    /// <summary>
+    /// Keeps every mob on the shell map exempt from the deletion census and removes all
+    /// breathing/temperature components, including for NPCs placed directly on the map.
+    /// </summary>
     private void ApplyMobExemptions()
     {
         var query = AllEntityQuery<MobStateComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out _, out var xform))
         {
-            if (xform.MapID == _mapId)
-                EnsureComp<DeletionCensusExemptComponent>(uid);
+            if (xform.MapID != _mapId)
+                continue;
+
+            EnsureComp<DeletionCensusExemptComponent>(uid);
+            StripAtmos(uid);
         }
     }
 
@@ -1270,6 +2323,7 @@ public sealed class LobbyShellMapSystem : EntitySystem
     private void StripAtmos(EntityUid uid)
     {
         RemComp<AtmosExposedComponent>(uid);
+        RemComp<RespiratorComponent>(uid);
         RemComp<TemperatureComponent>(uid);
         RemComp<ThermalRegulatorComponent>(uid);
         RemComp<BarotraumaComponent>(uid);
@@ -1534,12 +2588,10 @@ public sealed class LobbyShellMapSystem : EntitySystem
 
     private void OnShellMapAudioParentChanged(EntityUid uid, AudioComponent audio, ref EntParentChangedMessage args)
     {
-        if (_filteringShellMapAudio ||
-            _mapId == MapId.Nullspace ||
+        if (_mapId == MapId.Nullspace ||
             _viewers.Count == 0 ||
             _mutedAudioSessions.Count == 0 ||
-            audio.Global ||
-            HasComp<ShellMapFilteredAudioComponent>(uid))
+            audio.Global)
         {
             return;
         }
@@ -1554,35 +2606,22 @@ public sealed class LobbyShellMapSystem : EntitySystem
         if (recipients.Count == _viewers.Count)
             return;
 
-        if (recipients.Count == 0)
-        {
-            QueueDel(uid);
-            return;
-        }
-
         var fileName = audio.FileName;
         var audioParams = audio.Params;
         var coordinates = args.Transform.Coordinates;
         QueueDel(uid);
 
-        _filteringShellMapAudio = true;
+        if (recipients.Count == 0)
+            return;
 
-        try
-        {
-            var replacement = _audio.PlayStatic(
-                new ResolvedPathSpecifier(fileName),
-                Filter.Empty().AddPlayers(recipients),
-                coordinates,
-                false,
-                audioParams);
-
-            if (replacement != null)
-                EnsureComp<ShellMapFilteredAudioComponent>(replacement.Value.Entity);
-        }
-        finally
-        {
-            _filteringShellMapAudio = false;
-        }
+        RaiseNetworkEvent(
+            new LobbyShellMapAudioEvent
+            {
+                FileName = fileName,
+                Coordinates = GetNetCoordinates(coordinates),
+                AudioParams = audioParams,
+            },
+            Filter.Empty().AddPlayers(recipients));
     }
 
     private void AddExistingLobbyViewers()
@@ -1726,6 +2765,27 @@ public sealed class LobbyShellMapSystem : EntitySystem
         _friendlyByMarker.Clear();
         _friendlyRespawnMarkers.Clear();
         _goalMarkers.Clear();
+        _civilianSpawners.Clear();
+        _pointOfInterestMarkers.Clear();
+        _nudistMarkers.Clear();
+        _beachDivider = null;
+        _beachTeamA = null;
+        _beachTeamB = null;
+        _beachBall = null;
+        _beachPlayerA = null;
+        _beachPlayerB = null;
+        _beachBallHolder = null;
+        _beachBallReceiver = null;
+        _beachThrowAt = TimeSpan.Zero;
+        _beachBallSettleAt = TimeSpan.Zero;
+        _barSpots.Clear();
+        _bartenderMarkers.Clear();
+        _bartenders.Clear();
+        _barLeftovers.Clear();
+        _beachMatchActive = false;
+        _beachMatchEnd = TimeSpan.Zero;
+        _nextBeachMatch = TimeSpan.Zero;
+        _nextPointOfInterestAt = TimeSpan.Zero;
         _debris.Clear();
         _initialEntities.Clear();
         _activeVoices.Clear();

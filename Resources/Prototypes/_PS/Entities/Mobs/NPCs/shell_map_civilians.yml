@@ -1,0 +1,344 @@
+# Palmtree: passive shell-map civilians. Clothing sets are intentionally a small, curated
+# rotation rather than fully random so the crowd stays readable.
+
+# region Generic civilian outfits
+- type: startingGear
+  id: ShellMapCivilianGearGrey
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitColorGrey
+    shoes: ClothingShoesColorBlack
+    outerClothing: ClothingOuterHoodieGrey
+    head: ClothingHeadHatCanadaBeanie
+
+- type: startingGear
+  id: ShellMapCivilianGearBlue
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitColorBlue
+    shoes: ClothingShoesColorBrown
+    outerClothing: ClothingOuterCoatBomber
+
+- type: startingGear
+  id: ShellMapCivilianGearGreen
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitColorGreen
+    shoes: ClothingShoesLeather
+    outerClothing: ClothingOuterHoodieBlack
+
+- type: startingGear
+  id: ShellMapCivilianGearPurple
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitColorPurple
+    shoes: ClothingShoesColorBlack
+    outerClothing: ClothingOuterCoatGentle
+    head: ClothingHeadHatFedoraGrey
+
+- type: startingGear
+  id: ShellMapCivilianGearBrown
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitColorBrown
+    shoes: ClothingShoesBootsWork
+    outerClothing: ClothingOuterCoatBomber
+    head: ClothingHeadHatCanadaBeanie
+
+- type: startingGear
+  id: ShellMapCivilianGearRed
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitColorRed
+    shoes: ClothingShoesColorBlack
+    outerClothing: ClothingOuterHoodieBlack
+
+- type: startingGear
+  id: ShellMapCivilianGearTeal
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitColorTeal
+    shoes: ClothingShoesColorBrown
+    outerClothing: ClothingOuterVestTank
+# endregion
+
+# region NFSD cadet outfit
+- type: startingGear
+  id: ShellMapNfsdGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitNfsd
+    shoes: ClothingShoesBootsNfsdBrownFilled
+    head: ClothingHeadHatNfsdBeretBrown
+    outerClothing: ClothingOuterArmorNfsd
+    neck: ClothingNeckNfsdBadgeSecurityCadet
+    gloves: ClothingHandsGlovesCombatNfsdBrown
+# endregion
+
+# region Beach outfits
+- type: startingGear
+  id: ShellMapBeachGearShorts
+  equipment:
+    jumpsuit: ClothingUniformRandomShorts
+    shoes: ClothingShoesFlippers
+    head: ClothingHeadFishCap
+
+- type: startingGear
+  id: ShellMapBeachGearTshirt
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitTshirtJeans
+    shoes: ClothingShoesColorWhite
+
+- type: startingGear
+  id: ShellMapBeachGearTshirtGrey
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitTshirtJeansGray
+    shoes: ClothingShoesSlippers
+    outerClothing: ClothingOuterVestTank
+
+- type: startingGear
+  id: ShellMapBeachGearTshirtPeach
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitTshirtJeansPeach
+    shoes: ClothingShoesColorBrown
+
+- type: startingGear
+  id: ShellMapBeachGearShirt
+  equipment:
+    jumpsuit: ClothingUniformRandomShirt
+    shoes: ClothingShoesSlippers
+# endregion
+
+# region Shared civilian components
+# Appearance is assigned from the curated humanoidProfile pool in
+# Resources/Prototypes/_PS/Entities/Mobs/Profiles/civilian_profiles.yml.
+- type: entity
+  abstract: true
+  id: ShellMapCivilianBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ShellMapCivilianAppearance
+  - type: NpcFactionMember
+    factions:
+    - NanoTrasen
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 1
+    baseSprintSpeed: 1
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: ShellMapCivilianCompound
+
+- type: entity
+  abstract: true
+  parent: ShellMapCivilianBase
+  id: ShellMapGenericCivilianBase
+  components:
+  - type: Loadout
+    prototypes:
+    - ShellMapCivilianGearGrey
+    - ShellMapCivilianGearBlue
+    - ShellMapCivilianGearGreen
+    - ShellMapCivilianGearPurple
+    - ShellMapCivilianGearBrown
+    - ShellMapCivilianGearRed
+    - ShellMapCivilianGearTeal
+
+- type: entity
+  abstract: true
+  parent: ShellMapCivilianBase
+  id: ShellMapNfsdBase
+  components:
+  - type: Loadout
+    prototypes:
+    - ShellMapNfsdGear
+
+- type: entity
+  abstract: true
+  parent: ShellMapCivilianBase
+  id: ShellMapBeachCivilianBase
+  components:
+  - type: Loadout
+    prototypes:
+    - ShellMapBeachGearShorts
+    - ShellMapBeachGearTshirt
+    - ShellMapBeachGearTshirtGrey
+    - ShellMapBeachGearTshirtPeach
+    - ShellMapBeachGearShirt
+# endregion
+
+# region Nudist beach civilians
+- type: entity
+  abstract: true
+  parent: ShellMapCivilianBase
+  id: ShellMapNudistMaleBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ShellMapCivilianAppearance
+    requiredSex: Male
+    nudistGenitals: true
+    minGenitalSize: 1
+    maxGenitalSize: 5
+
+- type: entity
+  abstract: true
+  parent: ShellMapCivilianBase
+  id: ShellMapNudistFemaleBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ShellMapCivilianAppearance
+    requiredSex: Female
+    nudistGenitals: true
+    minGenitalSize: 5
+    maxGenitalSize: 12
+
+- type: entity
+  parent: [ShellMapNudistMaleBase, BaseMobHuman]
+  id: ShellMapMobNudistMaleHuman
+  name: nudist
+  description: Someone enjoying the beach without a care for clothing.
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ShellMapNudistMaleBase, BaseMobVulpkanin]
+  id: ShellMapMobNudistMaleVulpkanin
+  name: nudist
+  description: Someone enjoying the beach without a care for clothing.
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ShellMapNudistMaleBase, BaseMobAnthromorph]
+  id: ShellMapMobNudistMaleAnthromorph
+  name: nudist
+  description: Someone enjoying the beach without a care for clothing.
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ShellMapNudistFemaleBase, BaseMobHuman]
+  id: ShellMapMobNudistFemaleHuman
+  name: nudist
+  description: Someone enjoying the beach without a care for clothing.
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ShellMapNudistFemaleBase, BaseMobVulpkanin]
+  id: ShellMapMobNudistFemaleVulpkanin
+  name: nudist
+  description: Someone enjoying the beach without a care for clothing.
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ShellMapNudistFemaleBase, BaseMobAnthromorph]
+  id: ShellMapMobNudistFemaleAnthromorph
+  name: nudist
+  description: Someone enjoying the beach without a care for clothing.
+  categories: [ HideSpawnMenu ]
+# endregion
+
+# region Concrete species variants
+- type: entity
+  parent: [ShellMapGenericCivilianBase, BaseMobHuman]
+  id: ShellMapMobCivilianHuman
+  name: civilian
+  description: Someone going about their day.
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ShellMapGenericCivilianBase, BaseMobVulpkanin]
+  id: ShellMapMobCivilianVulpkanin
+  name: civilian
+  description: Someone going about their day.
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ShellMapGenericCivilianBase, BaseMobAnthromorph]
+  id: ShellMapMobCivilianAnthromorph
+  name: civilian
+  description: Someone going about their day.
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ShellMapNfsdBase, BaseMobHuman]
+  id: ShellMapMobNfsdHuman
+  name: NFSD cadet
+  description: An NFSD cadet keeping an eye on the crowd.
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ShellMapNfsdBase, BaseMobVulpkanin]
+  id: ShellMapMobNfsdVulpkanin
+  name: NFSD cadet
+  description: An NFSD cadet keeping an eye on the crowd.
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ShellMapNfsdBase, BaseMobAnthromorph]
+  id: ShellMapMobNfsdAnthromorph
+  name: NFSD cadet
+  description: An NFSD cadet keeping an eye on the crowd.
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ShellMapBeachCivilianBase, BaseMobHuman]
+  id: ShellMapMobBeachCivilianHuman
+  name: beachgoer
+  description: Someone enjoying the beach.
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ShellMapBeachCivilianBase, BaseMobVulpkanin]
+  id: ShellMapMobBeachCivilianVulpkanin
+  name: beachgoer
+  description: Someone enjoying the beach.
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ShellMapBeachCivilianBase, BaseMobAnthromorph]
+  id: ShellMapMobBeachCivilianAnthromorph
+  name: beachgoer
+  description: Someone enjoying the beach.
+  categories: [ HideSpawnMenu ]
+# endregion
+
+# region Bartender
+- type: startingGear
+  id: ShellMapBartenderGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitBartender
+    shoes: ClothingShoesColorBlack
+    outerClothing: ClothingOuterApronBar
+
+- type: entity
+  abstract: true
+  parent: ShellMapCivilianBase
+  id: ShellMapBartenderBase
+  components:
+  - type: Loadout
+    prototypes:
+    - ShellMapBartenderGear
+
+- type: entity
+  parent: [ShellMapBartenderBase, BaseMobHuman]
+  id: ShellMapMobBartenderHuman
+  name: bartender
+  description: Someone mixing drinks behind the counter.
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ShellMapBartenderBase, BaseMobVulpkanin]
+  id: ShellMapMobBartenderVulpkanin
+  name: bartender
+  description: Someone mixing drinks behind the counter.
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ShellMapBartenderBase, BaseMobAnthromorph]
+  id: ShellMapMobBartenderAnthromorph
+  name: bartender
+  description: Someone mixing drinks behind the counter.
+  categories: [ HideSpawnMenu ]
+# endregion
+
+# region Beach ball
+- type: entity
+  parent: BeachBall
+  id: ShellMapBeachBall
+  name: beach ball
+  description: A bright inflatable ball. It needs to be present before a beach match can begin.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ShellMapBeachBall
+# endregion

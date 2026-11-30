@@ -1,7 +1,21 @@
+using Robust.Shared.Audio;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._PS.ShellMap;
+
+/// <summary>
+/// Sent to an individual lobby viewer to play a shell-map sound locally. This avoids PVS audio
+/// entities so a muted viewer simply never receives the message.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class LobbyShellMapAudioEvent : EntityEventArgs
+{
+    public string FileName = string.Empty;
+    public NetCoordinates Coordinates;
+    public AudioParams AudioParams;
+}
 
 /// <summary>
 /// Tells a lobby client which camera entity to render the live shell map through. Sent when the

@@ -8,12 +8,14 @@
   director: Defense
   music:
   - /Audio/_PS/Lobby/ss14_trailer_music_extended.ogg
+  - /Audio/_PS/Lobby/generals_main_theme.ogg
 
-# Planned: friendly beach diorama. Add lobby_beach.yml when the map is ready.
+# Friendly beach diorama with roaming civilians, a bar and beach ball games.
 - type: shellMap
   id: Beach
   mapPath: /Maps/_PS/Lobby/lobby_beach.yml
   director: Passive
+  ambientLight: "#5A6570"
 
 # Planned: dark, empty maintenance atmosphere. Add lobby_maintenance.yml when ready.
 - type: shellMap

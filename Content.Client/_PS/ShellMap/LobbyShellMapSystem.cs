@@ -7,10 +7,13 @@ using Content.Shared._PS.ShellMap;
 using Content.Shared.GameTicking;
 using Robust.Client.Graphics;
 using Robust.Client.State;
+using Robust.Shared.Audio;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Graphics;
 using Robust.Shared.Configuration;
 using Robust.Client.Player;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Player;
 
 namespace Content.Client._PS.ShellMap;
 
@@ -26,6 +29,7 @@ public sealed class LobbyShellMapSystem : EntitySystem
     [Dependency] private readonly IEyeManager _eyeManager = default!;
     [Dependency] private readonly IPlayerManager _playerManager = default!;
     [Dependency] private readonly ContentAudioSystem _audio = default!;
+    [Dependency] private readonly SharedAudioSystem _audioSystem = default!;
 
     private NetEntity? _cameraNet;
     private EntityUid? _camera;
@@ -47,6 +51,7 @@ public sealed class LobbyShellMapSystem : EntitySystem
         SubscribeNetworkEvent<LobbyShellMapStateEvent>(OnState);
         SubscribeNetworkEvent<LobbyShellMapFadeEvent>(OnFade);
         SubscribeNetworkEvent<TickerJoinLobbyEvent>(OnJoinLobby);
+        SubscribeNetworkEvent<LobbyShellMapAudioEvent>(OnShellMapAudio);
 
         _cfg.OnValueChanged(PSCVars.LobbyShellMap, OnOptOutChanged);
         _cfg.OnValueChanged(PSCVars.LobbyShellMapMuteSounds, OnMuteSoundsChanged);
@@ -90,6 +95,20 @@ public sealed class LobbyShellMapSystem : EntitySystem
     {
         if (_joined)
             RaiseNetworkEvent(new LobbyShellMapMuteSoundsEvent(muted));
+    }
+
+    private void OnShellMapAudio(LobbyShellMapAudioEvent ev)
+    {
+        if (!_cfg.GetCVar(PSCVars.LobbyShellMap))
+            return;
+
+        var coordinates = GetCoordinates(ev.Coordinates);
+        _audioSystem.PlayStatic(
+            new SoundPathSpecifier(ev.FileName),
+            Filter.Local(),
+            coordinates,
+            false,
+            ev.AudioParams);
     }
 
     private void OnState(LobbyShellMapStateEvent ev)
@@ -191,15 +210,22 @@ public sealed class LobbyShellMapSystem : EntitySystem
         if (restoreMusic)
             _audio.SetShellMapMusic(false, null);
 
-        // Do not overwrite the eye the player is actually using when they leave the lobby to
-        // observe/spawn. EyeSystem sets the observer's eye on attach; restoring the stale lobby
-        // eye here causes the main viewport to sit in nullspace.
-        if (_previousEye is { } previous &&
-            _shellMapEye is { } shellMapEye &&
-            _playerManager.LocalEntity == null &&
+        // If the shell-map eye is still current when the player leaves the lobby, hand the viewport
+        // back to the attached entity's own eye. The old lobby eye may be stale (or on a deleted
+        // camera), which otherwise shows up as "main viewport's eye is in nullspace".
+        if (_shellMapEye is { } shellMapEye &&
             ReferenceEquals(_eyeManager.CurrentEye, shellMapEye))
         {
-            _eyeManager.CurrentEye = previous;
+            if (_playerManager.LocalEntity is { } local &&
+                TryComp<EyeComponent>(local, out var localEye) &&
+                localEye.Eye != null)
+            {
+                _eyeManager.CurrentEye = localEye.Eye;
+            }
+            else if (_playerManager.LocalEntity == null && _previousEye is { } previous)
+            {
+                _eyeManager.CurrentEye = previous;
+            }
         }
 
         _previousEye = null;

@@ -34,3 +34,16 @@
     - tasks:
         - !type:HTNCompoundTask
           task: IdleCompound
+
+- type: htnCompound
+  id: ShellMapCivilianCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:ShellMapPickGoalOperator
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+    - tasks:
+        - !type:HTNCompoundTask
+          task: IdleCompound

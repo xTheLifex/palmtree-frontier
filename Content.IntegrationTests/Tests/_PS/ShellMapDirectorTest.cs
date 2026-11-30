@@ -7,8 +7,10 @@ using Content.Server._PS.ShellMap;
 using Content.Server._PS.ShellMap.Components;
 using Content.Server._NF.GC.Components;
 using Content.Shared._PS.ShellMap.Components;
+using Content.Shared.Clothing.Components;
 using Content.Shared.Doors.Components;
 using Content.Shared.Light.Components;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Tag;
 using NUnit.Framework;
 using Robust.Server.GameObjects;
@@ -298,6 +300,56 @@ public sealed class ShellMapDirectorTest
             Assert.That(entMan.EntityExists(syndicate), Is.True);
             Assert.That(entMan.EntityExists(energy), Is.True);
             Assert.That(entMan.EntityExists(xeno), Is.True);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ShellMapCivilianPrototypesSpawn()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.ResolveDependency<IEntityManager>();
+        var testMap = await pair.CreateTestMap();
+
+        var prototypes = new[]
+        {
+            "ShellMapMobCivilianHuman",
+            "ShellMapMobCivilianVulpkanin",
+            "ShellMapMobCivilianAnthromorph",
+            "ShellMapMobNfsdHuman",
+            "ShellMapMobNfsdVulpkanin",
+            "ShellMapMobNfsdAnthromorph",
+            "ShellMapMobBeachCivilianHuman",
+            "ShellMapMobBeachCivilianVulpkanin",
+            "ShellMapMobBeachCivilianAnthromorph",
+            "ShellMapMobBartenderHuman",
+            "ShellMapMobBartenderVulpkanin",
+            "ShellMapMobBartenderAnthromorph",
+        };
+
+        var spawned = new EntityUid[prototypes.Length];
+
+        await server.WaitAssertion(() =>
+        {
+            var grid = testMap.Grid.Owner;
+            for (var i = 0; i < prototypes.Length; i++)
+                spawned[i] = entMan.SpawnEntity(prototypes[i], new EntityCoordinates(grid, new Vector2(i + 0.5f, 0.5f)));
+
+            foreach (var uid in spawned)
+            {
+                Assert.That(entMan.HasComponent<LoadoutComponent>(uid), Is.True);
+                Assert.That(entMan.HasComponent<MobStateComponent>(uid), Is.True);
+            }
+        });
+
+        await pair.RunTicksSync(10);
+
+        await server.WaitAssertion(() =>
+        {
+            foreach (var uid in spawned)
+                Assert.That(entMan.EntityExists(uid), Is.True);
         });
 
         await pair.CleanReturnAsync();

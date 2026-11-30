@@ -1,3 +1,4 @@
+using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -29,6 +30,13 @@ public sealed partial class ShellMapPrototype : IPrototype
     public ShellMapDirector Director { get; private set; } = ShellMapDirector.None;
 
     /// <summary>
+    /// Minimum ambient light applied to the whole map. Null leaves the map black outside light
+    /// sources.
+    /// </summary>
+    [DataField]
+    public Color? AmbientLight { get; private set; }
+
+    /// <summary>
     /// Optional lobby music tracks for this scenario. One is picked at random and the selection
     /// rotates when a track ends. When empty the normal lobby playlist is used.
     /// </summary>
@@ -52,7 +60,7 @@ public enum ShellMapDirector : byte
     Defense,
 
     /// <summary>
-    /// WIP passive beach behavior. Currently has no runtime behavior.
+    /// Passive civilians, exploration goals and beach ball games.
     /// </summary>
     Passive,
 }

@@ -117,8 +117,10 @@ gloves' examine text mentions the attached ring.
 
 - Server CVars: `ps.lobby_shell_map_enabled` (default enabled) and `ps.lobby_shell_map_scenario`
   (default `Random`; renamed from the old `game.lobby_shell_map*` names). Scenarios are `shellMap`
-  prototypes in `Resources/Prototypes/_PS/ShellMaps/shell_maps.yml`: `Defense` is the current map,
-  while `Beach` and `Maintenance` are planned placeholders until their map files exist. `Random` only considers
+  prototypes in `Resources/Prototypes/_PS/ShellMaps/shell_maps.yml`: `Defense` is the combat map,
+  `Beach` is the passive beach map, and `Maintenance` remains a planned placeholder until its map
+  file exists. Integration tests force `ps.lobby_shell_map_scenario=Defense` so director assertions
+  stay deterministic. `Random` only considers
   scenarios whose map file exists; setting a scenario id forces it. Shell maps are deleted and
   reloaded after every round restart, so `Random` re-rolls between rounds. The loaded map is kept
   separate from the round map and forced to the first free map id at or above **10**, so the normal
@@ -126,21 +128,30 @@ gloves' examine text mentions the attached ring.
   `bin/Content.Server/data/...`, so copy the file into `Resources/Maps/_PS/Lobby/` for the content
   path to see it.
 - Scenario directors: the `Defense Director` runs hostile waves, friendly defenders, goals,
-  ammo refill and combat voice lines. The `Passive Director` is reserved for the planned beach map
-  and currently has no behavior. `None` runs no director at all. All scenarios still use the shared
-  camera, airlock conversion, cleanup, lighting and presentation systems.
+  ammo refill and combat voice lines. The `Passive Director` spawns generic civilians, NFSD cadets,
+  beachgoers and nudists, dispatches point-of-interest trips, and runs the beach ball game.
+  `None` runs no director at all.
+  All scenarios still use the shared camera, airlock conversion, cleanup, lighting and presentation
+  systems.
 - Client CVar: `ps.lobby_shell_map` (Graphics → Interface → “Live lobby background”), default
   **enabled**. When disabled, the client ignores shell-map state and keeps the static lobby
   image/CPU blur. `ps.lobby_shell_map_mute_sounds` (also on the Accessibility tab and duplicated
   on Interface) silences positional shell-map audio — gunfire, voices and impacts — while leaving
-  lobby music untouched. The client sends its mute preference to the server, which re-filters
-  shell-map audio entities to exclude muted viewers; there is no per-frame client gain processing.
+  lobby music untouched. The client sends its mute preference to the server; shell-map audio
+  entities are deleted and replaced with a `LobbyShellMapAudioEvent` sent only to unmuted viewers,
+  which play the clip locally. There is no PVS audio leak and no per-frame client gain processing.
+- `ShellMapPrototype.AmbientLight` applies a minimum map-wide ambient light color when the map
+  loads. Beach uses `#5A6570`; scenarios without the field stay fully dark outside light sources.
 - The map is **paused** until at least one opted-in lobby viewer exists, and pauses again when the
   last viewer leaves. All director timers use an active-time accumulator, so waves, respawns,
   cleanup, voice lines and camera motion stop while the map is frozen.
-- Atmos is disabled: `GridAtmosphere` and `GasTileOverlay` are removed from the loaded grid. Spawned
-  NPCs have `AtmosExposed`, `Temperature`, `ThermalRegulator`, `Barotrauma` and `MovedByPressure`
-  stripped, so the shell-map variants never need air.
+- Atmos is disabled: `GridAtmosphere`, `GasTileOverlay` and `MapAtmosphere` are removed, and the
+  map receives `AtmosDisabledMapComponent`. Every shell-map mob has `AtmosExposed`,
+  `Respirator`, `Temperature`, `ThermalRegulator`, `Barotrauma` and `MovedByPressure` stripped,
+  including map-placed NPCs, so nobody breathes, gasps or needs air.
+- The shell map forces gravity on both the map and its grid (`Enabled` + `Inherent`) and sets
+  `ParallaxComponent.Parallax` to `Blank`, so the lobby camera never shows the star field. This
+  applies to every scenario, matching the self-contained sky of expedition maps.
 - The NF deletion census normally only walks the default and FTL maps, but the shell-map grid and
   every mob on it are given `DeletionCensusExemptComponent` at runtime as a safety net. This
   survives map saves and avoids any future GC changes culling the lobby map.
@@ -179,8 +190,8 @@ gloves' examine text mentions the attached ring.
 - Each scenario can define a `music` playlist in its `shellMap` prototype. The client shuffles
   that playlist when the live map activates and rotates tracks when one ends
   (`ContentAudioSystem.SetShellMapMusic`); an empty playlist falls back to the normal lobby
-  playlist. Defense currently uses `/Audio/_PS/Lobby/ss14_trailer_music_extended.ogg`. The normal
-  `LobbyMusicEnabled`/`LobbyMusicVolume` CVars still gate and scale the shell-map music.
+  playlist. Defense currently uses `ss14_trailer_music_extended.ogg` and `generals_main_theme.ogg`.
+  The normal `LobbyMusicEnabled`/`LobbyMusicVolume` CVars still gate and scale the shell-map music.
 - Camera points: the four `ShellMapDefenseCameraPointMarker` entities form a loop (nearest-neighbour order
   starting at the top-left point). The camera moves continuously along each side at **30 seconds per
   side**, with no fades during the loop. The server dictates `ps.lobby_shell_map_zoom` (default
@@ -222,13 +233,55 @@ gloves' examine text mentions the attached ring.
   is marked with `ShellMapAirlockComponent`. Non-locked doors open/close by proximity animation;
   prototype IDs containing “Locked” remain visually closed and only block sight. This preserves
   medical/engineering/maintenance appearances without new per-appearance prototypes.
+- Nudist markers: `ShellMapBeachNudistMaleSpawnMarker` and
+  `ShellMapBeachNudistFemaleSpawnMarker` spawn naked beach civilians as `ShellMapCivilianType.Beach`.
+  Male markers roll human/knotted or Vulpkanin/Anthromorph tipknotted penises plus balls (size 1–5);
+  female markers roll `BreastsSplurt` (size 5–12), plus vagina/butt. The concrete nudist prototypes
+  have no `Loadout`, and the profile pool contains no undergarment markings.
+- Passive population markers: `ShellMapCivilianSpawnMarker` and
+  `ShellMapCivilianSpawnMarkerStatic` spawn generic civilians; `ShellMapNfsdSpawnMarker` and its
+  static variant spawn NFSD cadets; `ShellMapBeachCivilianSpawnMarker` spawns beachgoers. Civilians
+  use human/vulpkanin/anthromorph variants with curated starting-gear rotations. Non-static
+  civilians continuously pick random walkable points near their current position and walk there
+  without pausing, like GTA pedestrians. There are no exploration nodes. Movement speed is **1**
+  (half the previous 2). Static civilians stay anchored and turn to random facings.
+- `ShellMapCivilianPointOfInterestMarker` is a director destination. Every 25–60 seconds the
+  director picks one idle, non-static, non-bar, non-beach civilian or nudist and sends them to a
+  random POI marker. They stay for the marker's `stayTime` (default 15 seconds), then resume random
+  wandering. The next dispatch is on the same cooldown.
+- `humanoidProfile` prototypes under
+  `Resources/Prototypes/_PS/Entities/Mobs/Profiles/civilian_profiles.yml` provide 60 curated
+  civilian looks derived from the server population. Every profile is a deliberate variant: the
+  whole palette is hue-shifted (including white/grey markings), eyes and hair are recolored,
+  cosmetic markings are added or removed, and height/width/genital sizes vary. Undergarment,
+  underwear, undershirt and bra markings are removed from every profile. Exact original skin
+  colors are rejected. `ShellMapCivilianAppearanceSystem` applies one random matching profile on
+  spawn only; appearance never changes at runtime, so no body organs are removed or inserted.
+  The profiles are reusable by non-shell-map event mobs.
+- Beach ball games use `ShellMapBeachDividerMarker` plus `ShellMapBeachTeamAMarker` and
+  `ShellMapBeachTeamBMarker`, and require an existing `ShellMapBeachBall` entity on the map. At
+  match start the ball is moved to the divider and exactly one living beachgoer per team is chosen
+  (the nearest to each team marker). The two participants take turns fetching, catching and
+  throwing the ball back and forth; if a throw misses, the receiver walks to the ball and picks it
+  up again. Every other beachgoer keeps wandering. A match lasts 40–140 seconds and the next starts
+  30–60 seconds later. A match requires at least two living, hand-equipped beachgoers, the ball,
+  and both team markers.
+- Bar markers: `ShellMapBartenderSpawnMarker` spawns a human/vulpkanin/anthromorph bartender in a
+  bartender outfit. `ShellMapBarCustomerMarker` sits above a buckleable chair; the nearest
+  counter-like entity within two tiles is cached as the service counter. Non-static civilians
+  occasionally (25% per 10–30 seconds) choose a free bar spot, walk to it, buckle in, receive a
+  random drink on the counter, and after one second leave an empty glass and space roubles on the
+  counter. They then cannot use the bar for 120 seconds. The director removes each glass/rouble
+  one second after it is placed (the bartender clearing them).
 - Dead shell-map NPCs are deleted after 2 minutes of active time. New floor-level debris (puddles,
   casings, dropped items, projectiles and other combat spawns) is tracked and deleted after 60
   seconds; initial map decor is excluded. Every 60 seconds the director also removes cleanable red
   (blood) decals. Inventory/contained organs are not touched.
-- Map authoring: marker colours are red for hostile spawns, green for friendly spawns/respawns, blue
-  for camera points, and pink for NPC goals. Place hostile/friendly spawn markers, friendly respawn
-  markers, camera points and goal markers. Sandbags remain `ShellMapDefenseSandbags`; see the note below.
+- Map authoring: marker colours are red for hostile spawns, green for friendly/civilian spawns and
+  beach team points, blue for camera points/NFSD spawns/beach divider, and pink for NPC goals,
+  point-of-interest markers and nudist female spawns. Place hostile/friendly/civilian/NFSD/beach
+  spawn markers, respawn markers, camera points, goal markers, point-of-interest markers and beach
+  team markers. Sandbags remain `ShellMapDefenseSandbags`; see the note below.
 - `ShellMapDefenseSandbags` (`Resources/Prototypes/_PS/Entities/Structures/Sandbags/sandbags.yml`) is
   ported from coyote-bayou's Fallout SS13 sandbags. It is static, indestructible decor that blocks
   mob movement via the `BaseStructure` fixture, but not projectiles or hitscan: the fixture only

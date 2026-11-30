@@ -17,3 +17,8 @@
   license: "Custom"
   copyright: "Space Station 14 Trailer Music Extended by Riley Brouwers (Donchan)."
   source: "https://www.youtube.com/watch?v=4nUpeYLKUns"
+
+- files: ["generals_main_theme.ogg"]
+  license: "Custom"
+  copyright: "Generals Main Theme by Bill Brown (feat. Mikael Sandgren), from Command & Conquer: Generals, copyright Electronic Arts (EA). Converted to mono OGG."
+  source: "https://www.youtube.com/watch?v=D8emyoFwjjU"

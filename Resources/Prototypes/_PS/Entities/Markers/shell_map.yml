@@ -105,3 +105,131 @@
   - type: Eye
     drawFov: false
     pvsScale: 2
+
+# Passive population markers.
+- type: entity
+  id: ShellMapCivilianSpawnMarker
+  parent: MarkerBase
+  name: shell map civilian spawn marker
+  components:
+  - type: ShellMapCivilianSpawnMarker
+    civilianType: Generic
+  - type: Sprite
+    state: green
+
+- type: entity
+  id: ShellMapCivilianSpawnMarkerStatic
+  parent: ShellMapCivilianSpawnMarker
+  name: shell map civilian spawn marker (static)
+  components:
+  - type: ShellMapCivilianSpawnMarker
+    static: true
+
+- type: entity
+  id: ShellMapNfsdSpawnMarker
+  parent: MarkerBase
+  name: shell map NFSD spawn marker
+  components:
+  - type: ShellMapCivilianSpawnMarker
+    civilianType: NFSD
+  - type: Sprite
+    state: blue
+
+- type: entity
+  id: ShellMapNfsdSpawnMarkerStatic
+  parent: ShellMapNfsdSpawnMarker
+  name: shell map NFSD spawn marker (static)
+  components:
+  - type: ShellMapCivilianSpawnMarker
+    static: true
+
+- type: entity
+  id: ShellMapBeachCivilianSpawnMarker
+  parent: MarkerBase
+  name: shell map beach civilian spawn marker
+  components:
+  - type: ShellMapCivilianSpawnMarker
+    civilianType: Beach
+  - type: Sprite
+    state: green
+
+- type: entity
+  id: ShellMapCivilianPointOfInterestMarker
+  parent: MarkerBase
+  name: shell map civilian point of interest
+  components:
+  - type: ShellMapCivilianPointOfInterestMarker
+    stayTime: 15
+  - type: Sprite
+    state: pink
+
+- type: entity
+  id: ShellMapBeachDividerMarker
+  parent: MarkerBase
+  name: shell map beach divider marker
+  components:
+  - type: ShellMapBeachDividerMarker
+  - type: Sprite
+    state: blue
+
+- type: entity
+  id: ShellMapBeachTeamAMarker
+  parent: MarkerBase
+  name: shell map beach team A marker
+  components:
+  - type: ShellMapBeachTeamMarker
+    team: A
+  - type: Sprite
+    state: green
+
+- type: entity
+  id: ShellMapBeachTeamBMarker
+  parent: MarkerBase
+  name: shell map beach team B marker
+  components:
+  - type: ShellMapBeachTeamMarker
+    team: B
+  - type: Sprite
+    state: green
+
+- type: entity
+  id: ShellMapBartenderSpawnMarker
+  parent: MarkerBase
+  name: shell map bartender spawn marker
+  components:
+  - type: ShellMapBartenderSpawnMarker
+  - type: Sprite
+    state: green
+
+- type: entity
+  id: ShellMapBarCustomerMarker
+  parent: MarkerBase
+  name: shell map bar customer spot marker
+  components:
+  - type: ShellMapBarCustomerMarker
+  - type: Sprite
+    state: pink
+
+- type: entity
+  id: ShellMapBeachNudistMaleSpawnMarker
+  parent: MarkerBase
+  name: shell map beach nudist male spawn marker
+  components:
+  - type: ShellMapNudistSpawnMarker
+    sex: Male
+    minSize: 1
+    maxSize: 5
+  - type: Sprite
+    state: blue
+
+- type: entity
+  id: ShellMapBeachNudistFemaleSpawnMarker
+  parent: MarkerBase
+  name: shell map beach nudist female spawn marker
+  components:
+  - type: ShellMapNudistSpawnMarker
+    sex: Female
+    minSize: 5
+    maxSize: 12
+  - type: Sprite
+    state: pink

@@ -318,6 +318,11 @@ converted to organs (`GenitalOrganSettings.TryConvertMarking`) and stripped in
   through PVS re-entry and hid genitals for observers who walked away and returned, or joined as
   ghosts. Regression test: `Content.IntegrationTests/Tests/_PS/GenitalRenderTest.cs` (fails if the
   guard is removed).
+- Shell-map civilians receive their profile only on spawn; there are no runtime appearance
+  rerolls. If a runtime reroll is reintroduced, it must carry over the mob's current
+  `GenitalOrganSettings` rather than copying the selected profile's organ list. Removing/inserting
+  organs while clients reconcile PVS can leave a mismatched `OrganComponent.Body` and trip the
+  `SharedBodySystem.OnBodyPartRemoved` debug asserts.
 - The client `HumanoidAppearanceSystem.LoadProfile` override does not call the shared method; any
   new profile-driven visual must be applied there too (see the preview call).
 - Editing the catalog by hand will be overwritten; run the generator instead.
