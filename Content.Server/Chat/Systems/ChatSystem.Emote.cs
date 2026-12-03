@@ -1,6 +1,7 @@
 using System.Collections.Frozen;
 using System.Collections.Immutable; // DeltaV
 using Content.Server.Popups;
+using Content.Shared.CCVar; // Palmtree
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Emoting;
 using Content.Shared.Speech;
@@ -137,6 +138,15 @@ public partial class ChatSystem
     }
 
     /// <summary>
+    /// Palmtree: applies the server-configured pitch variation to emote sound params.
+    /// </summary>
+    private AudioParams ApplyEmoteVariation(AudioParams param)
+    {
+        var variation = MathF.Max(0f, _configurationManager.GetCVar(CCVars.ChatEmotePitchVariation));
+        return param.WithVariation(variation);
+    }
+
+    /// <summary>
     ///     Tries to find and play relevant emote sound in emote sounds collection.
     /// </summary>
     /// <returns>True if emote sound was played.</returns>
@@ -183,7 +193,7 @@ public partial class ChatSystem
             return false;
 
         // optional override params > general params for all sounds in set > individual sound params
-        var param = audioParams ?? proto?.GeneralParams ?? sound.Params;
+        var param = ApplyEmoteVariation(audioParams ?? proto?.GeneralParams ?? sound.Params);
         _audio.PlayPvs(sound, uid, param);
         return true;
     }
@@ -207,7 +217,7 @@ public partial class ChatSystem
         }
 
         // optional override params > general params for all sounds in set > individual sound params
-        var param = audioParams ?? proto.GeneralParams ?? sound.Params;
+        var param = ApplyEmoteVariation(audioParams ?? proto.GeneralParams ?? sound.Params);
         _audio.PlayPvs(sound, uid, param);
         return true;
     }
