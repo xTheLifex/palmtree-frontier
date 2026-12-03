@@ -41,27 +41,6 @@ public sealed class LobbyLayoutTest
             var center = panel.GlobalPosition.X + panel.Width / 2f;
             Assert.That(center, Is.EqualTo(ScreenWidth / 2f).Within(2f), $"panel center was {center}");
 
-            var shellMapViewport = lobby.FindControl<Control>("ShellMapViewport");
-            var shellMapFade = lobby.FindControl<Control>("ShellMapFade");
-            var background = lobby.FindControl<Control>("Background");
-            Assert.That(shellMapViewport, Is.Not.Null);
-            Assert.That(shellMapFade, Is.Not.Null);
-            Assert.That(background, Is.Not.Null);
-            Assert.That(shellMapViewport!.Visible, Is.False);
-            Assert.That(background!.Visible, Is.True);
-
-            lobby.SetShellMapActive(true);
-            lobby.SetShellMapFade(0.5f);
-            Assert.That(shellMapViewport.Visible, Is.True, "shell map viewport should show when active");
-            Assert.That(background.Visible, Is.False, "static background should hide under the shell map");
-            Assert.That(shellMapFade!.Visible, Is.True, "fade overlay should be visible while fading");
-            Assert.That(shellMapFade.Modulate.A, Is.EqualTo(0.5f).Within(0.01f));
-
-            lobby.SetShellMapActive(false);
-            Assert.That(shellMapViewport.Visible, Is.False, "shell map viewport should hide when inactive");
-            Assert.That(background.Visible, Is.True, "static background should return when the shell map is inactive");
-            Assert.That(shellMapFade.Visible, Is.False, "fade overlay should hide with the shell map");
-
             var backdropPanel = panel as LobbyMenuBackdropPanel;
             Assert.That(backdropPanel, Is.Not.Null);
             lobby.SetMenuBackground("/Textures/_PS/Lobby/carp.png");

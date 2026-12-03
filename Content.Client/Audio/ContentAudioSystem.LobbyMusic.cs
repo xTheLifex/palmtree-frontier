@@ -40,10 +40,6 @@ public sealed partial class ContentAudioSystem
     /// </summary>
     private LobbySoundtrackInfo? _lobbySoundtrackInfo;
 
-    // Palmtree: the live shell-map lobby uses its own shuffled soundtrack while visible.
-    private string[]? _shellMapPlaylist;
-    private bool _shellMapMusicActive;
-
     private Action<LobbySoundtrackChangedEvent>? _lobbySoundtrackChanged;
 
     /// <summary>
@@ -140,56 +136,8 @@ public sealed partial class ContentAudioSystem
             return;
         }
 
-        _lobbyPlaylist = playlist;
-
-        // Keep the shell-map track on top of the normal playlist. The normal playlist is restored
-        // when the live background is disabled or the client leaves the lobby.
-        if (_shellMapMusicActive)
-            return;
-
         EndLobbyMusic();
-        StartLobbyMusic(playlist);
-    }
-
-    /// <summary>
-    /// Palmtree: switches the lobby soundtrack to the shell-map scenario's playlist while the live
-    /// viewport is visible, then restores the normal lobby playlist. The scenario playlist is
-    /// shuffled on activation so tracks rotate in a random order. Volume/enabled CVars are
-    /// respected by the normal lobby-music path.
-    /// </summary>
-    public void SetShellMapMusic(bool active, string[]? playlist)
-    {
-        var next = active && playlist is { Length: > 0 }
-            ? playlist.ToArray()
-            : null;
-
-        if (_shellMapMusicActive == active)
-        {
-            if (_shellMapPlaylist == null && next == null)
-                return;
-
-            if (_shellMapPlaylist != null && next != null && _shellMapPlaylist.SequenceEqual(next))
-                return;
-        }
-
-        _shellMapMusicActive = active;
-        _shellMapPlaylist = next;
-
-        if (next != null)
-            _random.Shuffle(next);
-
-        EndLobbyMusic();
-
-        if (_state.CurrentState is LobbyState)
-            StartLobbyMusic();
-    }
-
-    private string[]? GetEffectiveLobbyPlaylist()
-    {
-        if (_shellMapMusicActive && _shellMapPlaylist is { Length: > 0 })
-            return _shellMapPlaylist;
-
-        return _lobbyPlaylist;
+        StartLobbyMusic(playlistChangedEvent.Playlist);
     }
 
     /// <summary>
@@ -197,13 +145,12 @@ public sealed partial class ContentAudioSystem
     /// </summary>
     private void StartLobbyMusic()
     {
-        var playlist = GetEffectiveLobbyPlaylist();
-        if (playlist == null || playlist.Length == 0)
+        if (_lobbyPlaylist == null || _lobbyPlaylist.Length == 0)
         {
             return;
         }
 
-        StartLobbyMusic(playlist, false);
+        StartLobbyMusic(_lobbyPlaylist);
     }
 
     /// <summary>
@@ -212,18 +159,11 @@ public sealed partial class ContentAudioSystem
     /// <param name="playlist">Array of soundtrack filenames for lobby playlist.</param>
     private void StartLobbyMusic(string[] playlist)
     {
-        StartLobbyMusic(playlist, true);
-    }
-
-    private void StartLobbyMusic(string[] playlist, bool storePlaylist)
-    {
         if (_lobbySoundtrackInfo != null || !_configManager.GetCVar(CCVars.LobbyMusicEnabled))
             return;
 
-        if (storePlaylist)
-            _lobbyPlaylist = playlist;
-
-        if (playlist.Length == 0)
+        _lobbyPlaylist = playlist;
+        if (_lobbyPlaylist.Length == 0)
         {
             return;
         }
@@ -302,14 +242,13 @@ public sealed partial class ContentAudioSystem
 
     private void UpdateLobbyMusic()
     {
-        var playlist = GetEffectiveLobbyPlaylist();
         if (
             _lobbySoundtrackInfo != null
             && _timing.CurTime >= _lobbySoundtrackInfo.NextTrackOn
-            && playlist?.Length > 0
+            && _lobbyPlaylist?.Length > 0
             )
         {
-            var nextSoundtrackFilename = GetNextSoundtrackFromPlaylist(_lobbySoundtrackInfo.Filename, playlist);
+            var nextSoundtrackFilename = GetNextSoundtrackFromPlaylist(_lobbySoundtrackInfo.Filename, _lobbyPlaylist);
             PlaySoundtrack(nextSoundtrackFilename);
         }
     }

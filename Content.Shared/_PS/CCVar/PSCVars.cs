@@ -198,37 +198,4 @@ public sealed partial class PSCVars
     public static readonly CVarDef<bool> LobbyMenuBlur =
         CVarDef.Create("ps.lobby_menu_blur", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
-    /// <summary>
-    /// Palmtree: client opt-in for the live lobby shell map. The server must also have it enabled.
-    /// </summary>
-    public static readonly CVarDef<bool> LobbyShellMap =
-        CVarDef.Create("ps.lobby_shell_map", true, CVar.CLIENTONLY | CVar.ARCHIVE);
-
-    /// <summary>
-    /// Palmtree: accessibility option that mutes positional shell-map sounds (gunfire, voices,
-    /// impacts) while keeping lobby music playing.
-    /// </summary>
-    public static readonly CVarDef<bool> LobbyShellMapMuteSounds =
-        CVarDef.Create("ps.lobby_shell_map_mute_sounds", false, CVar.CLIENTONLY | CVar.ARCHIVE);
-
-    /// <summary>
-    /// Palmtree: server-side presentation zoom for the live lobby shell-map camera. The camera's
-    /// EyeComponent zoom is not networked, so the server sends this value to clients.
-    /// </summary>
-    public static readonly CVarDef<float> LobbyShellMapZoom =
-        CVarDef.Create("ps.lobby_shell_map_zoom", 0.25f, CVar.SERVER | CVar.ARCHIVE);
-
-    /// <summary>
-    /// Palmtree: server-side live lobby shell map. When enabled, a separate map is loaded and shown
-    /// behind the lobby UI through a hidden camera.
-    /// </summary>
-    public static readonly CVarDef<bool> LobbyShellMapEnabled =
-        CVarDef.Create("ps.lobby_shell_map_enabled", true, CVar.SERVER | CVar.ARCHIVE);
-
-    /// <summary>
-    /// Palmtree: scenario used for the live lobby shell map. <c>Random</c> picks a random
-    /// implemented scenario each round; any <see cref="ShellMapPrototype"/> id forces that map.
-    /// </summary>
-    public static readonly CVarDef<string> LobbyShellMapScenario =
-        CVarDef.Create("ps.lobby_shell_map_scenario", "Random", CVar.SERVER | CVar.ARCHIVE);
 }

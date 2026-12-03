@@ -390,34 +390,11 @@ public sealed partial class GunSystem : SharedGunSystem
     protected override void CreateEffect(EntityUid gunUid, MuzzleFlashEvent message, EntityUid? user = null)
     {
         var filter = Filter.Pvs(gunUid, entityManager: EntityManager);
-        AddViewSubscribers(filter, Transform(gunUid).MapID);
 
         if (TryComp<ActorComponent>(user, out var actor))
             filter.RemovePlayer(actor.PlayerSession);
 
         RaiseNetworkEvent(message, filter);
-    }
-
-    /// <summary>
-    /// Palmtree: adds sessions whose view subscription (for example a camera or the lobby
-    /// shell-map eye) is on <paramref name="mapId"/>. Normal PVS ignores sessions without an
-    /// attached entity, so lobby viewers would otherwise never receive muzzle flashes or
-    /// hitscan beams fired on the shell map.
-    /// </summary>
-    private void AddViewSubscribers(Filter filter, MapId mapId)
-    {
-        var xformQuery = GetEntityQuery<TransformComponent>();
-
-        filter.AddWhere(session =>
-        {
-            foreach (var view in session.ViewSubscriptions)
-            {
-                if (xformQuery.TryGetComponent(view, out var xform) && xform.MapID == mapId)
-                    return true;
-            }
-
-            return false;
-        });
     }
 
     public void PlayImpactSound(EntityUid otherEntity, DamageSpecifier? modifiedDamage, SoundSpecifier? weaponSound, bool forceWeaponSound)
@@ -528,8 +505,6 @@ public sealed partial class GunSystem : SharedGunSystem
                 if (hitscan.ImpactFlash != null)
                     filter.AddPlayersByPvs(impactCoordinates, 2f, EntityManager);
             }
-
-            AddViewSubscribers(filter, fromXform.MapID);
 
             RaiseNetworkEvent(new HitscanEvent
             {

@@ -79,7 +79,6 @@ namespace Content.Client.Lobby
             Lobby.ServerName.Text = string.IsNullOrEmpty(lobbyNameCvar)
                 ? Loc.GetString("ui-lobby-title", ("serverName", serverName))
                 : lobbyNameCvar;
-            Lobby.ServerName.ToolTip = Lobby.ServerName.Text;
 
             var width = _cfg.GetCVar(CCVars.ServerLobbyRightPanelWidth);
             Lobby.SetChatWidth(width);

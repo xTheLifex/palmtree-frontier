@@ -123,8 +123,6 @@ What it does and why:
   that still consumes cells. Any parser that skips it shifts every later state and silently
   extracts the wrong sprites. Match state names with `state = "([^"]*)"` and count its
   `dirs * frames` cells.
-- Debug/Tools builds hot-reload `.rsi` edits (PNG and `meta.json`), so iterate on a ported sprite
-  in the running client instead of restarting for every change. C# changes still need a rebuild.
 - Validate conversions against DMISharp (`dotnet` + NuGet) or RSIEdit; RSIEdit is GUI-only, but a
   ~30-line Python zTXt/Pillow script plus DMISharp diffing has worked for the Soviet set and
   RD beret ports.

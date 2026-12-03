@@ -107,141 +107,10 @@ gloves' examine text mentions the attached ring.
 - Layout regression: `Content.IntegrationTests/Tests/_PS/LobbyLayoutTest.cs` arranges `LobbyGui` at
   2390×1060 and checks the centered main menu, the configured chat width/placement, the collapsed
   chat button size/placement, menu transparency/blur gating and blurred backdrop
-  creation/clearing, shell-map viewport/static fallback switching, and wide/narrow character-setup
-  chat rules.
+  creation/clearing, and wide/narrow character-setup chat rules.
 - Ready state: `LobbyGui.SetReadyState` swaps `ReadyStatusIcon` between the Nano checked/cross icons
   and tints it green/red; `LobbyState.UpdateLobbyUi` hides the icon while the round is running and
   shows it with `AreWeReady` otherwise.
-
-## Lobby shell map (2026-11)
-
-- Server CVars: `ps.lobby_shell_map_enabled` (default enabled) and `ps.lobby_shell_map_scenario`
-  (default `Random`; renamed from the old `game.lobby_shell_map*` names). Scenarios are `shellMap`
-  prototypes in `Resources/Prototypes/_PS/ShellMaps/shell_maps.yml`: `Defense` is the current map,
-  while `Beach` and `Maintenance` are planned placeholders until their map files exist. `Random` only considers
-  scenarios whose map file exists; setting a scenario id forces it. Shell maps are deleted and
-  reloaded after every round restart, so `Random` re-rolls between rounds. The loaded map is kept
-  separate from the round map and forced to the first free map id at or above **10**, so the normal
-  station/default map stays on id 1. Save it with `savemap` (not `savegrid`); `savemap` writes to
-  `bin/Content.Server/data/...`, so copy the file into `Resources/Maps/_PS/Lobby/` for the content
-  path to see it.
-- Scenario directors: the `Defense Director` runs hostile waves, friendly defenders, goals,
-  ammo refill and combat voice lines. The `Passive Director` is reserved for the planned beach map
-  and currently has no behavior. `None` runs no director at all. All scenarios still use the shared
-  camera, airlock conversion, cleanup, lighting and presentation systems.
-- Client CVar: `ps.lobby_shell_map` (Graphics → Interface → “Live lobby background”), default
-  **enabled**. When disabled, the client ignores shell-map state and keeps the static lobby
-  image/CPU blur. `ps.lobby_shell_map_mute_sounds` (also on the Accessibility tab and duplicated
-  on Interface) silences positional shell-map audio — gunfire, voices and impacts — while leaving
-  lobby music untouched. The client sends its mute preference to the server, which re-filters
-  shell-map audio entities to exclude muted viewers; there is no per-frame client gain processing.
-- The map is **paused** until at least one opted-in lobby viewer exists, and pauses again when the
-  last viewer leaves. All director timers use an active-time accumulator, so waves, respawns,
-  cleanup, voice lines and camera motion stop while the map is frozen.
-- Atmos is disabled: `GridAtmosphere` and `GasTileOverlay` are removed from the loaded grid. Spawned
-  NPCs have `AtmosExposed`, `Temperature`, `ThermalRegulator`, `Barotrauma` and `MovedByPressure`
-  stripped, so the shell-map variants never need air.
-- The NF deletion census normally only walks the default and FTL maps, but the shell-map grid and
-  every mob on it are given `DeletionCensusExemptComponent` at runtime as a safety net. This
-  survives map saves and avoids any future GC changes culling the lobby map.
-- `ShellMapDefenseHostileSpawnMarker` (`ShellMapHostileSpawnMarkerComponent`) is the generic wave marker.
-  Each marker spawns 2–3 NPCs per wave; initial waves are randomly delayed 5–30 seconds. A marker
-  waits until its whole wave is dead, then waits another 10–30 seconds. If a wave survives for 10
-  minutes it is deleted and the next wave spawns immediately. Markers can set `prototype`, `faction`,
-  `godmode`, `static`, and `rarePrototype`/`rareChance`; the rare roll is per NPC, so a wave can mix
-  variants. The current map uses six Syndicate markers with a 20% energy-SMG variant, and ERT
-  markers with a 20% ballistic-rifle variant.
-- Hostile wave NPCs get `ShellMapGoalComponent` for the nearest `ShellMapDefenseNpcGoalMarker`. The HTN
-  roots `ShellMapHumanoidGoalCompound` / `ShellMapXenoGoalCompound` try normal ranged/melee combat
-  first, then move to the goal, then idle. Combat interrupts goal travel and resumes afterwards;
-  reaching within 1 tile clears the goal and the NPC falls back to standard AI.
-- Friendly spawn markers are one-shot: each spawns one `ShellMapMobERT` at load/unpause and never
-  auto-respawns. `ShellMapDefenseFriendlySpawnMarker` marks them; `static` NPCs anchor immediately,
-  `godmode` adds `GodmodeComponent`.
-- `ShellMapDefenseFriendlyRespawnMarker` entities are reinforcement points. When a friendly marker's NPC
-  dies, that marker gets a 5-minute timer; when it expires, one replacement spawns at the nearest
-  respawn marker, paths to the dead marker, then anchors if the marker is static. If the replacement
-  dies en route, the timer restarts. One replacement is created per dead friendly marker, and the
-  marker's `static`/`godmode` rules are preserved.
-- Shell-map combat audio uses the normal engine attenuation; gunshots are mixed at -6 dB and
-  voice lines at -5 dB with their 120-tile range. Muting is server-side: when a shell-map audio
-  entity is moved onto the map, `LobbyShellMapSystem` replaces it with a copy filtered to the
-  non-muted lobby viewers (or deletes it if every viewer is muted). A
-  `ShellMapFilteredAudioComponent` marker prevents recursive interception.
-- Hitscan and muzzle-flash effects include sessions whose PVS view subscription is on the firing
-  map (`GunSystem.AddViewSubscribers`). Normal PVS ignores sessions without an attached entity, so
-  without this the lobby shell-map camera would never receive pulse-carbine or turret beams.
-- The map's friendly Nod laser turrets use the `PSWeaponTurretLaserNodFriendlyShellMap` variant,
-  which is the normal friendly turret plus `GodmodeComponent` and a silent `SoundTargetInLOS`
-  blackboard entry (so target acquisition no longer beeps); they are scenery and cannot be
-  destroyed by stray fire. Every shell-map light fixture, bulb and point light gets
-  `GodmodeComponent` at load for the same reason.
-- Each scenario can define a `music` playlist in its `shellMap` prototype. The client shuffles
-  that playlist when the live map activates and rotates tracks when one ends
-  (`ContentAudioSystem.SetShellMapMusic`); an empty playlist falls back to the normal lobby
-  playlist. Defense currently uses `/Audio/_PS/Lobby/ss14_trailer_music_extended.ogg`. The normal
-  `LobbyMusicEnabled`/`LobbyMusicVolume` CVars still gate and scale the shell-map music.
-- Camera points: the four `ShellMapDefenseCameraPointMarker` entities form a loop (nearest-neighbour order
-  starting at the top-left point). The camera moves continuously along each side at **30 seconds per
-  side**, with no fades during the loop. The server dictates `ps.lobby_shell_map_zoom` (default
-  0.25×) in the shell-map state event; the client applies it as presentation zoom because the eye
-  zoom is not networked. The camera uses `pvsScale: 2` so the
-  arena and its gunfire stay inside PVS.
-- Camera fallbacks when there are no camera points: follow a friendly non-turret shell-map actor,
-  then any living shell-map actor, then hold at a random `ShellMapDefenseNpcGoalMarker`, then sit at map
-  coordinate `0,0`. Fallback target changes use the black fade; the camera loops through points
-  without fades. Turrets and the medibot are not shell-map actors and are never followed.
-- The camera is a hidden `ShellMapCamera` entity with an `Eye`. Lobby clients receive it through
-  `SharedViewSubscriberSystem` and render it in `LobbyGui.ShellMapViewport` (a `ScalingViewport`).
-  While the live view is active the client also points `IEyeManager.CurrentEye` at the camera, so
-  the audio listener is on the shell map and positional gunfire is not muted as an off-map sound;
-  the previous eye is restored when the view deactivates.
-- Friendly ERT (`ShellMapMobERT`) uses ERT security hardsuit sprites and the pulse-carbine profile
-  (`NFPulse` hitscan, 80 fire cost, 3200 battery); `ShellMapMobERTBallistic` is the 20% .20 rifle
-  alternative. Syndicate operatives (`ShellMapMobSyndicate`) use low-damage .35 ballistic rounds by
-  default, with `ShellMapMobSyndicateEnergy` as the 20% energy-SMG variant (`NFBulletLaserLow`,
-  fire cost 60). Xenos use `ShellMapMobXeno` and stay melee. `LobbyShellMapSystem.RefillAmmo` tops
-  up every shell-map actor's `BasicEntityAmmoProvider` and battery each tick, so all variants have
-  effectively infinite ammo while the lobby map runs.
-- Voice lines: `ShellMapMobERT` carries `ShellMapVoiceComponent`, which points at the
-  `ShellMapERTVoice` sound collection in
-  `Resources/Prototypes/_PS/SoundCollections/shell_map_voice.yml`. The 40 mono OGG clips live in
-  `Resources/Audio/_PS/ShellMap/Voice/English/` and are attributed to Command & Conquer: Generals
-  (EA) in `Resources/Audio/_PS/ShellMap/attributions.yml`. `LobbyShellMapSystem.UpdateVoices`
-  only considers living friendly actors that currently have `NPCRangedCombatComponent` or
-  `NPCMeleeCombatComponent` (i.e. are fighting) and whose per-unit cooldown has elapsed. It starts
-  a random clip every 1.5–3.5 seconds, with a forced attempt at least every 5 seconds and a hard
-  cap of two concurrent speakers; each unit then waits 5–10 seconds after its clip ends before it
-  can speak again. Clips play at -5 dB but keep the 120-tile range. Voice selection avoids the actor's last two clips and the last two clips played
-  across the scenario, relaxing the filters only when the collection has no other option. Audio is
-  sent explicitly to the lobby viewers with `PlayEntity`, so it does not depend on their missing
-  attached entity for PVS. There is no text chatter, speech bubble or chat-window line.
-- `ShellMapDefenseAirlock` is the explicit shell-map airlock prototype, but `LobbyShellMapSystem` also
-  converts every airlock on the loaded map at runtime: access is disabled, APC power is not
-  required, all fixtures are destroyed (so pathfinding never treats doors as walls), and the door
-  is marked with `ShellMapAirlockComponent`. Non-locked doors open/close by proximity animation;
-  prototype IDs containing “Locked” remain visually closed and only block sight. This preserves
-  medical/engineering/maintenance appearances without new per-appearance prototypes.
-- Dead shell-map NPCs are deleted after 2 minutes of active time. New floor-level debris (puddles,
-  casings, dropped items, projectiles and other combat spawns) is tracked and deleted after 60
-  seconds; initial map decor is excluded. Every 60 seconds the director also removes cleanable red
-  (blood) decals. Inventory/contained organs are not touched.
-- Map authoring: marker colours are red for hostile spawns, green for friendly spawns/respawns, blue
-  for camera points, and pink for NPC goals. Place hostile/friendly spawn markers, friendly respawn
-  markers, camera points and goal markers. Sandbags remain `ShellMapDefenseSandbags`; see the note below.
-- `ShellMapDefenseSandbags` (`Resources/Prototypes/_PS/Entities/Structures/Sandbags/sandbags.yml`) is
-  ported from coyote-bayou's Fallout SS13 sandbags. It is static, indestructible decor that blocks
-  mob movement via the `BaseStructure` fixture, but not projectiles or hitscan: the fixture only
-  uses `MidImpassable`/`LowImpassable`, not `BulletImpassable`/`Opaque`. `IconSmooth` in
-  `CardinalFlags` mode connects adjacent sandbag tiles using the 16 cardinal states from the
-  coyote-bayou `.dmi`. It matches neighbours by tile index, so sandbags must be placed on
-  consecutive snap-to-grid tile centers; free-placed entities on adjacent tiles but with fractional
-  spacing get connected states while their sprites stay visibly apart. The regression test
-  `Content.IntegrationTests/Tests/_PS/SandbagSmoothTest.cs` asserts the expected 4/12/8 states.
-- Tests: `Content.IntegrationTests/Tests/_PS/ShellMapDirectorTest.cs` covers map loading, marker
-  counts, atmos removal, fixture-free airlocks, godmode shell-map turrets and lights, friendly initial
-  spawns/anchor/godmode, hostile wave counts/goals, the HTN goal branch, airlock proximity opening,
-  and hostile prototype spawning.
 
 ## Weapons / grenades / hitscan
 
@@ -1210,8 +1079,6 @@ opening a preview replaces any existing one for that session (no camera accumula
 - Prototypes: `Resources/Prototypes/_PS/Entities/Structures/Lighting/lighting_effects.yml`.
   Every standard wall/small/post light fixture has `*Flickering` and `*Rave` variants.
   The variants inherit the parent's normal bulb spawn; the bulb only sets the light's color.
-  Suffixes end with the base fixture's color/type (`Rave, Cyan`, `Flickering, LED`,
-  `Always Powered, Rave, Red`, ...); default warm-white fixtures use `Warm White`.
   `AlwaysPowered...` variants set `ApcPowerReceiver.needsPower: false`, so they light without an
   APC but still accept bulbs.
 - Flicker: `FlickeringLightComponent` marks the fixture. `Content.Server/_PS/Light/FlickeringLightSystem`
@@ -1233,10 +1100,6 @@ opening a preview replaces any existing one for that session (no camera accumula
   `PoweredStrobeLightEmpty` children with a red crystal bulb, a stronger red point light, and
   `AmbientSound` carrying the Cyberpunk siren clip. They start switched off (`on: false` inherited
   from the parent); turning the fixture on via its switch/device link starts the siren.
-- Always-powered coloured strobes: `Resources/Prototypes/_PS/Entities/Structures/Lighting/strobe_lighting_colored.yml`
-  provides `AlwaysPoweredStrobe{Cyan,Blue,Pink,Orange,Red,Green}` children of the NF coloured strobes.
-  They set `ApcPowerReceiver.needsPower: false` and `PoweredLight.on: true`, so they start lit without
-  an APC or manual switch. These are non-siren variants.
 - Long-range playback: `Content.Server/_PS/Audio/LongRangeSirenComponent.cs` +
   `LongRangeSirenSystem.cs`. The system watches the siren's `AmbientSound.Enabled` (the powered
   light toggles it with the fixture's bulb/power state), plays a looping stream with
