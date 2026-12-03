@@ -2455,3 +2455,13 @@ Entries:
   time: '2026-12-03T21:59:05.0000000+00:00'
   url: >-
     https://github.com/xTheLifex/palmtree-frontier/commit/52f553462a44fc3bfa981d7568f8c5cfbd8fa987
+- author: xTheLifex
+  changes:
+    - type: Remove
+      message: >-
+        Removed the live lobby shell-map background and its scenario/audio
+        systems.
+  id: 90170
+  time: '2026-12-03T22:12:22.0000000+00:00'
+  url: >-
+    https://github.com/xTheLifex/palmtree-frontier/commit/232b1f584cc51709ff15afec7770a43ecf9f899a
