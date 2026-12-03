@@ -2475,3 +2475,21 @@ Entries:
   time: '2026-12-03T01:55:12.0000000+00:00'
   url: >-
     https://github.com/xTheLifex/palmtree-frontier/commit/b82ebf1f85c9164550e39ed126b9bc8e9ce8029e
+- author: xTheLifex
+  changes:
+    - type: Add
+      message: >-
+        Added a Lawyer Voice selector to character creation with 16 Ace Attorney
+        voice profiles.
+    - type: Add
+      message: >-
+        Added Order, Overruled, Desk Slam, Add Evidence, Present, Realization,
+        Whoops, Protesto, Toma and Momento emotes.
+    - type: Tweak
+      message: >-
+        Objection, Hold It and Take That now use the selected lawyer voice,
+        falling back to a generic voice for missing clips.
+  id: 90169
+  time: '2026-12-03T21:59:05.0000000+00:00'
+  url: >-
+    https://github.com/xTheLifex/palmtree-frontier/commit/52f553462a44fc3bfa981d7568f8c5cfbd8fa987
