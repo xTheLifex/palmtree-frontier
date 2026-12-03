@@ -16,7 +16,7 @@ using Content.Server.Popups;
 using Content.Server.Shuttles.Systems;
 using Content.Server.StationEvents.Components;
 using Content.Server.Station.Systems;
-using Content.Shared._NF.CCVar;
+using Content.Shared._PS.CCVar;
 using Content.Shared._NF.ShuttleRecords;
 using Content.Shared._NF.Shipyard;
 using Content.Shared._PS.BluespaceDock;
@@ -153,7 +153,7 @@ public sealed class ShipRegistrarSystem : EntitySystem
             targetId is { Valid: true },
             targetName,
             balance,
-            _cfg.GetCVar(NFCCVars.ShipRegistrarFee),
+            _cfg.GetCVar(PSCVars.ShipRegistrarFee),
             grids));
     }
 
@@ -351,7 +351,7 @@ public sealed class ShipRegistrarSystem : EntitySystem
             return false;
         }
 
-        var fee = _cfg.GetCVar(NFCCVars.ShipRegistrarFee);
+        var fee = _cfg.GetCVar(PSCVars.ShipRegistrarFee);
         if (fee > 0 && (!_bank.TryGetBalance(actor, out var balance) || balance < fee))
         {
             error = "ship-registrar-error-insufficient-funds";

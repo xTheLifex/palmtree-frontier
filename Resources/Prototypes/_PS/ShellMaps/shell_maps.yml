@@ -1,4 +1,4 @@
-# Palmtree: lobby shell-map scenarios. `game.lobby_shell_map_scenario` accepts a prototype id or
+# Palmtree: lobby shell-map scenarios. `ps.lobby_shell_map_scenario` accepts a prototype id or
 # "Random". Random only considers scenarios whose map file exists, so planned entries can be added
 # before their maps are ready.
 

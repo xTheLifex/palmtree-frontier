@@ -210,7 +210,7 @@ Fork modules are folder/namespace prefixes:
 | NF economy/ships | `_NF/Bank`, `_NF/Shipyard`, `_NF/ShuttleRecords`, `_NF/Cargo`, `_NF/Market` |
 | Palmtree additions | `Content.Server/_PS`, `Content.Shared/_PS`, `Content.Client/_PS`, `Resources/Prototypes/_PS` |
 | Input keys/contexts | `ContentKeyFunctions.cs`, `ContentContexts.cs`, `Resources/keybinds.yml` |
-| Config | `Content.Shared/CCVar/CCVars.*`, `_NF/CCVar/NFCCVars.cs`, `Resources/ConfigPresets` |
+| Config | `Content.Shared/CCVar/CCVars.*`, `_NF/CCVar/NFCCVars.cs`, `_PS/CCVar/PSCVars.cs`, `Resources/ConfigPresets` |
 
 ## 9. Poorly understood areas (verify before relying)
 

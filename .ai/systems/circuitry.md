@@ -175,8 +175,9 @@
 - Rate limits: `say` 0.5 s, radio 1 s, signal/trigger 0.5 s, injection 0.5 s, reagent transfer
   0.5 s, ChemMaster transfer 0.5 s, ChemMaster pill/bottle production 0.5 s, scan 0.25 s, program
   save 1 s. The `circuitowner` admin command logs administrative ownership changes; player
-  transfers are validated server-side by `CanModify`. `circuitry.lua.enabled` is a server CVar kill
-  switch that stops all runtimes on the next tick and rejects new starts.
+  transfers are validated server-side by `CanModify`. `ps.circuitry.lua.enabled` (renamed from
+  `circuitry.lua.enabled`) is a server CVar kill switch that stops all runtimes on the next tick and
+  rejects new starts.
 - Custom `BaseWindow` subclasses do **not** draw a background by themselves; both circuitry windows
   include a full-size `PanelContainer StyleClasses="AngleRect"` plus `MouseFilter="Stop"`.
 

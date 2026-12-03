@@ -115,10 +115,10 @@ gloves' examine text mentions the attached ring.
 
 ## Lobby shell map (2026-11)
 
-- Server CVars: `game.lobby_shell_map` (default enabled) and `game.lobby_shell_map_scenario`
-  (default `Random`). Scenarios are `shellMap` prototypes in
-  `Resources/Prototypes/_PS/ShellMaps/shell_maps.yml`: `Defense` is the current map, while `Beach`
-  and `Maintenance` are planned placeholders until their map files exist. `Random` only considers
+- Server CVars: `ps.lobby_shell_map_enabled` (default enabled) and `ps.lobby_shell_map_scenario`
+  (default `Random`; renamed from the old `game.lobby_shell_map*` names). Scenarios are `shellMap`
+  prototypes in `Resources/Prototypes/_PS/ShellMaps/shell_maps.yml`: `Defense` is the current map,
+  while `Beach` and `Maintenance` are planned placeholders until their map files exist. `Random` only considers
   scenarios whose map file exists; setting a scenario id forces it. Shell maps are deleted and
   reloaded after every round restart, so `Random` re-rolls between rounds. The loaded map is kept
   separate from the round map and forced to the first free map id at or above **10**, so the normal
@@ -183,7 +183,7 @@ gloves' examine text mentions the attached ring.
   `LobbyMusicEnabled`/`LobbyMusicVolume` CVars still gate and scale the shell-map music.
 - Camera points: the four `ShellMapDefenseCameraPointMarker` entities form a loop (nearest-neighbour order
   starting at the top-left point). The camera moves continuously along each side at **30 seconds per
-  side**, with no fades during the loop. The server dictates `game.lobby_shell_map_zoom` (default
+  side**, with no fades during the loop. The server dictates `ps.lobby_shell_map_zoom` (default
   0.25×) in the shell-map state event; the client applies it as presentation zoom because the eye
   zoom is not networked. The camera uses `pvsScale: 2` so the
   arena and its gunfire stay inside PVS.
@@ -840,7 +840,7 @@ Two admin/SR consoles that give player-built ships a persistence path, plus a li
 - **Store**: ID with a deed + live ship, docked to the console's station, no organics aboard
   (`ShipyardSystem.FoundOrganics`), vessel group in `{Shipyard, Scrap, Expedition}` (NFSD/black
   market/SR/unknown are refused — hand-built ships must be registered first), bank covers the
-  `nf14.bluespace_dock.store_tax` (10%) tax. Then: **evacuate** (see below), undock,
+  `ps.bluespace_dock.store_tax` (10%) tax. Then: **evacuate** (see below), undock,
   `TrySaveShipFile` (IncludeNullspace, Ignore fallback, then re-read + YAML-parse the file), charge,
   write the registry entry, strip the deed from the ID and delete the station + grid. If the save
   fails, the stripped components are put back, the deed is reassigned, the ship is re-docked and
@@ -1039,7 +1039,7 @@ Two admin/SR consoles that give player-built ships a persistence path, plus a li
   `Name()` on an invalid station). The deed is rebuilt from the registry on retrieval.
   `TryLoadShipFile` strips the same components again for files written before this cleanup and
   deletes the half-loaded grid and its map if the load throws.
-- **Retrieve**: `nf14.bluespace_dock.retrieve_tax` (5%) of the *recorded* value, no other *live*
+- **Retrieve**: `ps.bluespace_dock.retrieve_tax` (5%) of the *recorded* value, no other *live*
   ship (one with a valid station) flying under the same name, file present; loads onto a new map
   (the engine initializes it), recreates the `StandardFrontierVessel` station + name, restores
   `ExtraShuttleInformationComponent.Vessel` when known, `TryFTLDock` to the console's station, adds
@@ -1049,7 +1049,7 @@ Two admin/SR consoles that give player-built ships a persistence path, plus a li
   withdrawal deletes the freshly loaded grid again), the loaded grid joins `_busyShips` for the
   duration, and any exception after the load consumes the entry - so a retry can never materialize
   a second copy of the same ship.
-- **Sell**: the per-row `[SELL]` (`ConfirmButton`) pays `nf14.bluespace_dock.stored_sell_rate` (0.95)
+- **Sell**: the per-row `[SELL]` (`ConfirmButton`) pays `ps.bluespace_dock.stored_sell_rate` (0.95)
   of the recorded value and deletes file + entry; the bottom `[SELL]` sells the docked ship through
   `ShipyardSystem.TrySellShuttle` exactly like a shipyard console (with the shipyard sell blockers
   applied for the civilian key, and `SetupShipyardIfNeeded` first because `TrySellShuttle` refuses
@@ -1061,8 +1061,9 @@ Two admin/SR consoles that give player-built ships a persistence path, plus a li
   `ChatSystem.TrySendInGameICMessage`). Strings: `bluespace-dock-announce-{store,retrieve,sell}`.
 - **Console**: admin spawn only (`suffix: Palmtree`, indestructible, no board, `ActivatableUIRequiresPower`),
   sprite is a copy of `_NF`'s shipyard states — do not point it at `_NF/Structures/Machines/computers.rsi`.
-- CVars (in `Content.Shared/_NF/CCVar/NFCCVars.cs`, marked Palmtree): `nf14.bluespace_dock.enabled`,
-  `.store_tax`, `.retrieve_tax`, `.stored_sell_rate`, `.max_ships` (0 = unlimited).
+- CVars (in `Content.Shared/_PS/CCVar/PSCVars.cs`; renamed from the old `nf14.bluespace_dock.*`
+  names): `ps.bluespace_dock.enabled`, `.store_tax`, `.retrieve_tax`, `.stored_sell_rate`,
+  `.max_ships` (0 = unlimited).
 
 ### Admin tool: orphaned ships (`bsdockmenu`)
 
@@ -1140,7 +1141,7 @@ a crash can leave files behind). The tool:
   `StandardFrontierVessel` station, renames the grid (IFF/radar name), stamps
   `RegisteredVesselComponent { Group = Shipyard, Model = "Custom" }`, writes the deed on the ship and
   the owner's ID, adds a `ShuttleRecord` and the life-cycle components, and charges
-  `nf14.ship_registrar.fee` (default 0).
+  `ps.ship_registrar.fee` (default 0; renamed from `nf14.ship_registrar.fee`).
 - The dock's civilian check accepts registered ships through the marker (`TryGetVesselInfo`).
 - **Warp points**: registration (and retrieval) makes sure the ship has a named `WarpPointComponent`
   (`BluespaceDockSystem.EnsureShipWarpPoint` / `FindShipWarpPoint`), the way shipyard ship files carry

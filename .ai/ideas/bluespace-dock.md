@@ -20,7 +20,7 @@ and the deviations from the plan.
 `Content.Server/_PS/ShipRegistry`, `Content.Client/_PS/ShipRegistry`,
 `Resources/Prototypes/_PS/Entities/Structures/Machines/Computers`,
 `Resources/Textures/_PS/Structures/Machines`, `Resources/Locale/en-US/_PS`,
-`Content.Shared/_NF/CCVar/NFCCVars.cs` (Palmtree CVars), integration tests under
+`Content.Shared/_PS/CCVar/PSCVars.cs` (Palmtree CVars), integration tests under
 `Content.IntegrationTests/Tests/_PS`.
 
 ## Source / prior art
@@ -61,7 +61,7 @@ We keep their **proven mechanics** and drop their storage model:
 - **Store tax**: 10% of a fresh `PricingSystem.AppraiseGrid` (CVar, default 0.10).
 - **Retrieve tax**: 5% of the value recorded at storage time (CVar, default 0.05).
 - **Stored sell**: sells the stored ship for its recorded value minus the shipyard base sale rate
-  (CVar `nf14.bluespace_dock.stored_sell_rate`, default 0.95 - mirrors `shipyard_base_sell_rate`),
+  (CVar `ps.bluespace_dock.stored_sell_rate`, default 0.95 - mirrors `shipyard_base_sell_rate`),
   deletes the file and the entry. `ConfirmButton` (red, second press confirms).
 - **Columns**: `Name` = deed full name (`Dove QT-723`); `Model` = `VesselPrototype.Name` exactly as
   the shipyard purchase menu shows it.

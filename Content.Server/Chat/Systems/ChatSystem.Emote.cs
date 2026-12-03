@@ -1,7 +1,7 @@
 using System.Collections.Frozen;
 using System.Collections.Immutable; // DeltaV
 using Content.Server.Popups;
-using Content.Shared.CCVar; // Palmtree
+using Content.Shared._PS.CCVar; // Palmtree
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Emoting;
 using Content.Shared.Speech;
@@ -142,7 +142,7 @@ public partial class ChatSystem
     /// </summary>
     private AudioParams ApplyEmoteVariation(AudioParams param)
     {
-        var variation = MathF.Max(0f, _configurationManager.GetCVar(CCVars.ChatEmotePitchVariation));
+        var variation = MathF.Max(0f, _configurationManager.GetCVar(PSCVars.ChatEmotePitchVariation));
         return param.WithVariation(variation);
     }
 

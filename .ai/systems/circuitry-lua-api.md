@@ -1585,9 +1585,10 @@ job/access identity instead of only reading nearby ID cards.
 
 ## Server configuration
 
-The server kill switch is `circuitry.lua.enabled` (default `true`). Setting it false rejects new
-starts and stops/clears every running Lua runtime on the next tick. Re-enabling it does not restart
-programs; scripts always require an explicit Run.
+The server kill switch is `ps.circuitry.lua.enabled` (default `true`; renamed from
+`circuitry.lua.enabled`). Setting it false rejects new starts and stops/clears every running Lua
+runtime on the next tick. Re-enabling it does not restart programs; scripts always require an
+explicit Run.
 
 ## Limits and budgets
 

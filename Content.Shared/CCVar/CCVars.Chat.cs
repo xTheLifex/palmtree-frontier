@@ -39,17 +39,6 @@ public sealed partial class CCVars
     public static readonly CVarDef<bool> ChatSanitizerEnabled =
         CVarDef.Create("chat.chat_sanitizer_enabled", true, CVar.SERVERONLY);
 
-    /// <summary>
-    ///     Pitch variation applied to all emote sounds. 0 disables pitch variation entirely;
-    ///     negative values are treated as 0. The default is 0.005 (0.5%) instead of the
-    ///     upstream prototype value of 0.125 (12.5%).
-    /// </summary>
-    public static readonly CVarDef<float> ChatEmotePitchVariation =
-        CVarDef.Create("chat.emote_pitch_variation",
-            0.005f,
-            CVar.SERVERONLY,
-            "Pitch variation applied to emote sounds. 0 disables it.");
-
     public static readonly CVarDef<bool> ChatShowTypingIndicator =
         CVarDef.Create("chat.show_typing_indicator", true, CVar.ARCHIVE | CVar.REPLICATED | CVar.SERVER);
 

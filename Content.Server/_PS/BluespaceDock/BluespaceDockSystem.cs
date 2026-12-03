@@ -50,6 +50,7 @@ using Content.Shared._NF.Shipyard;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared._PS.BluespaceDock;
+using Content.Shared._PS.CCVar;
 using Content.Shared._PS.ShipCombat.Components;
 using Content.Shared._PS.ShipRegistry;
 using Content.Shared.Access.Components;
@@ -2084,7 +2085,7 @@ public sealed class BluespaceDockSystem : EntitySystem
             try
             {
                 activeShipValue = AppraiseShip(shuttleUid);
-                storeCost = (int) (activeShipValue * _cfg.GetCVar(NFCCVars.BluespaceDockStoreTax));
+                storeCost = (int) (activeShipValue * _cfg.GetCVar(PSCVars.BluespaceDockStoreTax));
 
                 canSellActive = true;
 
@@ -2101,7 +2102,7 @@ public sealed class BluespaceDockSystem : EntitySystem
 
                 if (storeBlocked is null)
                 {
-                    var maxShips = _cfg.GetCVar(NFCCVars.BluespaceDockMaxShips);
+                    var maxShips = _cfg.GetCVar(PSCVars.BluespaceDockMaxShips);
                     if (maxShips > 0 && TryGetCharacter(actor, targetId, out var userId, out var characterName,
                             out var characterSlot)
                         && CountStoredShips(userId, characterName, characterSlot) >= maxShips)
@@ -2123,8 +2124,8 @@ public sealed class BluespaceDockSystem : EntitySystem
 
         if (hasId && TryGetCharacter(actor, targetId, out var userId2, out var characterName2, out var characterSlot2))
         {
-            var retrieveTax = _cfg.GetCVar(NFCCVars.BluespaceDockRetrieveTax);
-            var sellRate = _cfg.GetCVar(NFCCVars.BluespaceDockStoredSellRate);
+            var retrieveTax = _cfg.GetCVar(PSCVars.BluespaceDockRetrieveTax);
+            var sellRate = _cfg.GetCVar(PSCVars.BluespaceDockStoredSellRate);
 
             foreach (var entry in Registry.Entries)
             {
@@ -2873,7 +2874,7 @@ public sealed class BluespaceDockSystem : EntitySystem
             return;
         }
 
-        var maxShips = _cfg.GetCVar(NFCCVars.BluespaceDockMaxShips);
+        var maxShips = _cfg.GetCVar(PSCVars.BluespaceDockMaxShips);
         if (maxShips > 0 && CountStoredShips(userId, characterName, characterSlot) >= maxShips)
         {
             Deny(consoleUid, component, player, "bluespace-dock-error-too-many-ships");
@@ -2881,7 +2882,7 @@ public sealed class BluespaceDockSystem : EntitySystem
         }
 
         var value = AppraiseShip(shuttleUid);
-        var cost = (int) (value * _cfg.GetCVar(NFCCVars.BluespaceDockStoreTax));
+        var cost = (int) (value * _cfg.GetCVar(PSCVars.BluespaceDockStoreTax));
         if (cost > 0 && (!_bank.TryGetBalance(player, out var balance) || balance < cost))
         {
             Deny(consoleUid, component, player, "bluespace-dock-error-insufficient-funds");
@@ -2927,7 +2928,7 @@ public sealed class BluespaceDockSystem : EntitySystem
         if (!Exists(shuttleUid) || !HasComp<ShuttleComponent>(shuttleUid))
             return "bluespace-dock-error-no-ship";
 
-        if (!_cfg.GetCVar(NFCCVars.BluespaceDockEnabled))
+        if (!_cfg.GetCVar(PSCVars.BluespaceDockEnabled))
             return "bluespace-dock-error-disabled";
 
         if (_busyShips.Contains(shuttleUid))
@@ -3270,7 +3271,7 @@ public sealed class BluespaceDockSystem : EntitySystem
             return;
         }
 
-        var cost = (int) (entry.Value * _cfg.GetCVar(NFCCVars.BluespaceDockRetrieveTax));
+        var cost = (int) (entry.Value * _cfg.GetCVar(PSCVars.BluespaceDockRetrieveTax));
         if (!_bank.TryGetBalance(player, out var balance) || balance < cost)
         {
             Deny(consoleUid, component, player, "bluespace-dock-error-insufficient-funds");
@@ -3471,7 +3472,7 @@ public sealed class BluespaceDockSystem : EntitySystem
             return;
         }
 
-        var payout = (int) (entry.Value * _cfg.GetCVar(NFCCVars.BluespaceDockStoredSellRate));
+        var payout = (int) (entry.Value * _cfg.GetCVar(PSCVars.BluespaceDockStoredSellRate));
         if (!_bank.TryBankDeposit(player, payout))
         {
             // Nothing was paid out and the entry is untouched, so the sale simply does not happen.
@@ -3558,7 +3559,7 @@ public sealed class BluespaceDockSystem : EntitySystem
         var netEntity = GetNetEntity(shuttleUid);
         _shuttleRecords.TrySetSaleTime(netEntity);
 
-        var payout = (int) (bill * _cfg.GetCVar(NFCCVars.BluespaceDockStoredSellRate));
+        var payout = (int) (bill * _cfg.GetCVar(PSCVars.BluespaceDockStoredSellRate));
         if (!_bank.TryBankDeposit(player, payout))
         {
             // The shipyard already took the ship; the payout cannot be undone, so record the loss

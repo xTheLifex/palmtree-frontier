@@ -86,6 +86,46 @@ public sealed partial class PSCVars
         CVarDef.Create("ps.ship_combat.torpedo_steering_duration", 120f, CVar.SERVER);
 
     /*
+     *  Bluespace Dock / Ship Registrar
+     */
+
+    /// <summary>
+    /// Palmtree: whether the Bluespace Dock console accepts new operations.
+    /// </summary>
+    public static readonly CVarDef<bool> BluespaceDockEnabled =
+        CVarDef.Create("ps.bluespace_dock.enabled", true, CVar.SERVER | CVar.REPLICATED);
+
+    /// <summary>
+    /// Palmtree: fraction of a ship's appraised value charged to store it in the dock.
+    /// </summary>
+    public static readonly CVarDef<float> BluespaceDockStoreTax =
+        CVarDef.Create("ps.bluespace_dock.store_tax", 0.10f, CVar.SERVER | CVar.REPLICATED);
+
+    /// <summary>
+    /// Palmtree: fraction of a stored ship's recorded value charged to pull it back out.
+    /// </summary>
+    public static readonly CVarDef<float> BluespaceDockRetrieveTax =
+        CVarDef.Create("ps.bluespace_dock.retrieve_tax", 0.05f, CVar.SERVER | CVar.REPLICATED);
+
+    /// <summary>
+    /// Palmtree: fraction of a stored ship's recorded value paid out when selling it from the dock.
+    /// </summary>
+    public static readonly CVarDef<float> BluespaceDockStoredSellRate =
+        CVarDef.Create("ps.bluespace_dock.stored_sell_rate", 0.95f, CVar.SERVER | CVar.REPLICATED);
+
+    /// <summary>
+    /// Palmtree: maximum number of ships a character may keep in the dock (0 = unlimited).
+    /// </summary>
+    public static readonly CVarDef<int> BluespaceDockMaxShips =
+        CVarDef.Create("ps.bluespace_dock.max_ships", 0, CVar.SERVER | CVar.REPLICATED);
+
+    /// <summary>
+    /// Palmtree: registration fee charged by the ship registrar console (0 = free).
+    /// </summary>
+    public static readonly CVarDef<int> ShipRegistrarFee =
+        CVarDef.Create("ps.ship_registrar.fee", 0, CVar.SERVER | CVar.REPLICATED);
+
+    /*
      *  Circuitry
      */
 
@@ -94,7 +134,22 @@ public sealed partial class PSCVars
     /// can start and any running programs are stopped on the next tick.
     /// </summary>
     public static readonly CVarDef<bool> CircuitryLuaEnabled =
-        CVarDef.Create("circuitry.lua.enabled", true, CVar.SERVER);
+        CVarDef.Create("ps.circuitry.lua.enabled", true, CVar.SERVER);
+
+    /*
+     *  Chat
+     */
+
+    /// <summary>
+    /// Palmtree: pitch variation applied to all emote sounds. 0 disables pitch variation entirely;
+    /// negative values are treated as 0. The default is 0.005 (0.5%) instead of the upstream
+    /// prototype value of 0.125 (12.5%).
+    /// </summary>
+    public static readonly CVarDef<float> ChatEmotePitchVariation =
+        CVarDef.Create("ps.chat.emote_pitch_variation",
+            0.005f,
+            CVar.SERVERONLY,
+            "Pitch variation applied to emote sounds. 0 disables it.");
 
     /*
      *  Client
@@ -161,19 +216,19 @@ public sealed partial class PSCVars
     /// EyeComponent zoom is not networked, so the server sends this value to clients.
     /// </summary>
     public static readonly CVarDef<float> LobbyShellMapZoom =
-        CVarDef.Create("game.lobby_shell_map_zoom", 0.25f, CVar.SERVER | CVar.ARCHIVE);
+        CVarDef.Create("ps.lobby_shell_map_zoom", 0.25f, CVar.SERVER | CVar.ARCHIVE);
 
     /// <summary>
     /// Palmtree: server-side live lobby shell map. When enabled, a separate map is loaded and shown
     /// behind the lobby UI through a hidden camera.
     /// </summary>
     public static readonly CVarDef<bool> LobbyShellMapEnabled =
-        CVarDef.Create("game.lobby_shell_map", true, CVar.SERVER | CVar.ARCHIVE);
+        CVarDef.Create("ps.lobby_shell_map_enabled", true, CVar.SERVER | CVar.ARCHIVE);
 
     /// <summary>
     /// Palmtree: scenario used for the live lobby shell map. <c>Random</c> picks a random
     /// implemented scenario each round; any <see cref="ShellMapPrototype"/> id forces that map.
     /// </summary>
     public static readonly CVarDef<string> LobbyShellMapScenario =
-        CVarDef.Create("game.lobby_shell_map_scenario", "Random", CVar.SERVER | CVar.ARCHIVE);
+        CVarDef.Create("ps.lobby_shell_map_scenario", "Random", CVar.SERVER | CVar.ARCHIVE);
 }
