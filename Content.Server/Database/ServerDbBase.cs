@@ -377,6 +377,7 @@ namespace Content.Server.Database
                 profile.VoiceBark == null ? (ProtoId<SpeechSoundsPrototype>?) null : new ProtoId<SpeechSoundsPrototype>(profile.VoiceBark) // Palmtree
             )
             {
+                LawyerVoice = profile.LawyerVoice == null ? (ProtoId<EmoteSoundsPrototype>?) null : new ProtoId<EmoteSoundsPrototype>(profile.LawyerVoice), // Palmtree
                 Genitals = GenitalOrganSettings.FromDbString(profile.Genitals), // Palmtree
                 Height = profile.Height, // Palmtree
                 Width = profile.Width, // Palmtree
@@ -402,6 +403,7 @@ namespace Content.Server.Database
             profile.Species = humanoid.Species;
             profile.Customspeciesname = humanoid.Customspeciesname; // Palmtree/Coyote
             profile.VoiceBark = humanoid.VoiceBark?.Id; // Palmtree
+            profile.LawyerVoice = humanoid.LawyerVoice?.Id; // Palmtree
             profile.Genitals = humanoid.Genitals.ToDbString(); // Palmtree
             profile.Height = humanoid.Height; // Palmtree
             profile.Width = humanoid.Width; // Palmtree

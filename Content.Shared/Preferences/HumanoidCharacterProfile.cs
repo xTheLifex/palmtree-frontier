@@ -112,6 +112,13 @@ namespace Content.Shared.Preferences
         [DataField]
         public ProtoId<SpeechSoundsPrototype>? VoiceBark { get; set; }
 
+        /// <summary>
+        /// Palmtree: optional Ace Attorney voice profile for the lawyer emotes.
+        /// Null uses the generic fallback voice.
+        /// </summary>
+        [DataField]
+        public ProtoId<EmoteSoundsPrototype>? LawyerVoice { get; set; }
+
         [DataField]
         public int Age { get; set; } = 18;
 
@@ -242,6 +249,7 @@ namespace Content.Shared.Preferences
                 jobPriorities, other.PreferenceUnavailable, antagPreferences, traitPreferences, new HashSet<EmoteCategory>(other.HiddenEmoteCategories), loadouts, other.VoiceBark)
         {
             Genitals = other.Genitals.Clone(); // Palmtree
+            LawyerVoice = other.LawyerVoice; // Palmtree
             Height = other.Height; // Palmtree
             Width = other.Width; // Palmtree
             SnoutAboveHair = other.SnoutAboveHair; // Palmtree
@@ -269,6 +277,7 @@ namespace Content.Shared.Preferences
                 other.VoiceBark) // Palmtree
         {
             Genitals = other.Genitals.Clone(); // Palmtree
+            LawyerVoice = other.LawyerVoice; // Palmtree
             Height = other.Height; // Palmtree
             Width = other.Width; // Palmtree
             SnoutAboveHair = other.SnoutAboveHair; // Palmtree
@@ -394,6 +403,12 @@ namespace Content.Shared.Preferences
         public HumanoidCharacterProfile WithVoiceBark(ProtoId<SpeechSoundsPrototype>? voice)
         {
             return new(this) { VoiceBark = voice };
+        }
+
+        // Palmtree: null uses the generic lawyer voice.
+        public HumanoidCharacterProfile WithLawyerVoice(ProtoId<EmoteSoundsPrototype>? voice)
+        {
+            return new(this) { LawyerVoice = voice };
         }
 
         // Palmtree: player-selected genital organs.
@@ -671,6 +686,7 @@ namespace Content.Shared.Preferences
             if (Species != other.Species) return false;
             if (Customspeciesname != other.Customspeciesname) return false; // Palmtree/Coyote
             if (VoiceBark != other.VoiceBark) return false; // Palmtree
+            if (LawyerVoice != other.LawyerVoice) return false; // Palmtree
             if (Height != other.Height) return false; // Palmtree
             if (Width != other.Width) return false; // Palmtree
             if (SnoutAboveHair != other.SnoutAboveHair) return false; // Palmtree
@@ -711,6 +727,14 @@ namespace Content.Shared.Preferences
                 && (!prototypeManager.HasIndex(voice) || !prototypeManager.Index(voice).PlayerSelectable))
             {
                 VoiceBark = null;
+            }
+
+            // Palmtree: drop lawyer voices that no longer exist or are not player-selectable
+            // (generic, dog and bird sets are internal fallbacks).
+            if (LawyerVoice is { } lawyerVoice
+                && (!prototypeManager.HasIndex(lawyerVoice) || !prototypeManager.Index(lawyerVoice).PlayerSelectable))
+            {
+                LawyerVoice = null;
             }
 
             // Palmtree/Coyote: always-visible emote categories can never be hidden.
@@ -1032,6 +1056,7 @@ namespace Content.Shared.Preferences
             hashCode.Add(FlavorText);
             hashCode.Add(Species);
             hashCode.Add(VoiceBark); // Palmtree
+            hashCode.Add(LawyerVoice); // Palmtree
             hashCode.Add(Age);
             hashCode.Add((int)Sex);
             hashCode.Add((int)Gender);

@@ -527,6 +527,12 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
             RemComp<VoiceBarkOverrideComponent>(uid);
         }
 
+        // Palmtree: always have a lawyer voice set so the Ace Attorney emotes never fall back
+        // to the old sex-only collections. A null profile selection means the generic voice.
+        var lawyerVoice = EnsureComp<LawyerVoiceComponent>(uid);
+        lawyerVoice.Sounds = profile.LawyerVoice ?? LawyerVoiceComponent.DefaultSounds;
+        Dirty(uid, lawyerVoice);
+
         Dirty(uid, humanoid);
 
         // Palmtree: profile-driven systems (genital organs) react after appearance is applied.

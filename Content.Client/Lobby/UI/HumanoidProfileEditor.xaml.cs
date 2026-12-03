@@ -16,6 +16,8 @@ using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Systems.Guidebook;
 using Content.Shared.CCVar;
 using Content.Shared._PS.Organs; // Palmtree
+using Content.Shared._PS.Speech; // Palmtree
+using Content.Shared.Chat.Prototypes; // Palmtree: lawyer voices
 using Content.Shared.Clothing;
 using Content.Shared.GameTicking;
 using Content.Shared.Guidebook;
@@ -114,6 +116,9 @@ namespace Content.Client.Lobby.UI
 
         // Palmtree: selectable voice barks, indexed by option id - 1 (0 is "Default").
         private readonly List<ProtoId<SpeechSoundsPrototype>> _voiceBarks = new();
+
+        // Palmtree: selectable lawyer voices, indexed by option id - 1 (0 is "Default").
+        private readonly List<ProtoId<EmoteSoundsPrototype>> _lawyerVoices = new();
 
         // Palmtree: Body tab (genital organs).
         private GenitalEditorControl? _genitalEditor;
@@ -315,6 +320,20 @@ namespace Content.Client.Lobby.UI
             VoiceBarkPreviewButton.OnPressed += _ => PlayVoiceBarkPreview();
 
             #endregion Voice Bark
+
+            #region Lawyer Voice
+
+            RefreshLawyerVoices();
+
+            LawyerVoiceButton.OnItemSelected += args =>
+            {
+                LawyerVoiceButton.SelectId(args.Id);
+                SetLawyerVoice(args.Id == 0 ? (ProtoId<EmoteSoundsPrototype>?) null : _lawyerVoices[args.Id - 1]);
+            };
+
+            LawyerVoicePreviewButton.OnPressed += _ => PlayLawyerVoicePreview();
+
+            #endregion Lawyer Voice
 
             #region Skin
 
@@ -1007,6 +1026,33 @@ namespace Content.Client.Lobby.UI
             return Loc.TryGetString(key, out var name) ? name : id.Id;
         }
 
+        /// <summary>
+        /// Palmtree: refreshes the lawyer voice selector with every player-selectable emote sounds set.
+        /// </summary>
+        public void RefreshLawyerVoices()
+        {
+            LawyerVoiceButton.Clear();
+            _lawyerVoices.Clear();
+
+            LawyerVoiceButton.AddItem(Loc.GetString("humanoid-profile-editor-lawyer-voice-default"), 0);
+
+            var voices = _prototypeManager.EnumeratePrototypes<EmoteSoundsPrototype>()
+                .Where(p => p.PlayerSelectable)
+                .OrderBy(GetLawyerVoiceName)
+                .ToArray();
+
+            for (var i = 0; i < voices.Length; i++)
+            {
+                _lawyerVoices.Add(voices[i].ID);
+                LawyerVoiceButton.AddItem(GetLawyerVoiceName(voices[i]), i + 1);
+            }
+        }
+
+        private static string GetLawyerVoiceName(EmoteSoundsPrototype prototype)
+        {
+            return prototype.Name is { } name ? Loc.GetString(name) : prototype.ID;
+        }
+
         public void RefreshAntags()
         {
             // Frontier: no antags
@@ -1150,6 +1196,7 @@ namespace Content.Client.Lobby.UI
             UpdateSkinColor();
             UpdateSpawnPriorityControls();
             UpdateVoiceBarkControls(); // Palmtree
+            UpdateLawyerVoiceControls(); // Palmtree
             UpdateAgeEdit();
             UpdateEyePickers();
             UpdateSaveButton();
@@ -1744,6 +1791,35 @@ namespace Content.Client.Lobby.UI
             return sound;
         }
 
+        // Palmtree: null uses the generic lawyer voice.
+        private void SetLawyerVoice(ProtoId<EmoteSoundsPrototype>? voice)
+        {
+            Profile = Profile?.WithLawyerVoice(voice);
+            SetDirty();
+        }
+
+        /// <summary>
+        /// Palmtree: plays the selected lawyer voice's OBJECTION clip (or its generic fallback).
+        /// </summary>
+        private void PlayLawyerVoicePreview()
+        {
+            if (Profile is not { } profile)
+                return;
+
+            var voiceId = profile.LawyerVoice ?? LawyerVoiceComponent.DefaultSounds;
+            if (!_prototypeManager.TryIndex(voiceId, out EmoteSoundsPrototype? voice))
+                return;
+
+            if (!voice.Sounds.TryGetValue("Objection", out var sound))
+                sound = voice.FallbackSound;
+
+            if (sound == null)
+                return;
+
+            _voiceBarkPreviewStream = _audio.Stop(_voiceBarkPreviewStream);
+            _voiceBarkPreviewStream = _audio.PlayGlobal(sound, Filter.Local(), false)?.Entity;
+        }
+
         private void SetName(string newName)
         {
             Profile = Profile?.WithName(newName);
@@ -2040,6 +2116,20 @@ namespace Content.Client.Lobby.UI
             else
             {
                 VoiceBarkButton.SelectId(0);
+            }
+        }
+
+        // Palmtree
+        private void UpdateLawyerVoiceControls()
+        {
+            if (Profile?.LawyerVoice is { } voice)
+            {
+                var index = _lawyerVoices.IndexOf(voice);
+                LawyerVoiceButton.SelectId(index < 0 ? 0 : index + 1);
+            }
+            else
+            {
+                LawyerVoiceButton.SelectId(0);
             }
         }
 

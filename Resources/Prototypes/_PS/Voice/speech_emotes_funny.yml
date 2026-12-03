@@ -1259,3 +1259,113 @@
   chatMessages: [chat-emote-msg-funny-malaysia]
   chatTriggers:
     - malaysia
+
+# Palmtree: Ace Attorney SFX emotes
+- type: emote
+  id: DeskSlam
+  name: chat-emote-name-funny-deskslam
+  category: Funny
+  available: true
+  showInWheel: false
+  chatMessages: [chat-emote-msg-funny-deskslam]
+  chatTriggers:
+    - deskslam
+    - deskslams
+
+- type: emote
+  id: EvidenceAdd
+  name: chat-emote-name-funny-evidenceadd
+  category: Funny
+  available: true
+  showInWheel: false
+  chatMessages: [chat-emote-msg-funny-evidenceadd]
+  chatTriggers:
+    - evidenceadd
+    - evidence
+
+- type: emote
+  id: Present
+  name: chat-emote-name-funny-present
+  category: Funny
+  available: true
+  showInWheel: false
+  chatMessages: [chat-emote-msg-funny-present]
+  chatTriggers:
+    - present
+    - presents
+
+- type: emote
+  id: Realization
+  name: chat-emote-name-funny-realization
+  category: Funny
+  available: true
+  showInWheel: false
+  chatMessages: [chat-emote-msg-funny-realization]
+  chatTriggers:
+    - realization
+    - realizations
+
+- type: emote
+  id: Whoops
+  name: chat-emote-name-funny-whoops
+  category: Funny
+  available: true
+  showInWheel: false
+  chatMessages: [chat-emote-msg-funny-whoops]
+  chatTriggers:
+    - whoops
+    - whoopsie
+
+# Palmtree: PTBR Ace Attorney callouts. The voice is selected by sex via SupplementalFunnyFemale.
+- type: emote
+  id: Protesto
+  name: chat-emote-name-funny-protesto
+  category: Funny
+  available: true
+  showInWheel: false
+  chatMessages: [chat-emote-msg-funny-protesto]
+  chatTriggers:
+    - protesto
+
+- type: emote
+  id: Toma
+  name: chat-emote-name-funny-toma
+  category: Funny
+  available: true
+  showInWheel: false
+  chatMessages: [chat-emote-msg-funny-toma]
+  chatTriggers:
+    - toma
+
+- type: emote
+  id: Momento
+  name: chat-emote-name-funny-momento
+  category: Funny
+  available: true
+  showInWheel: false
+  chatMessages: [chat-emote-msg-funny-momento]
+  chatTriggers:
+    - momento
+
+# Palmtree: Ace Attorney courtroom interjections
+- type: emote
+  id: Order
+  name: chat-emote-name-funny-order
+  category: Funny
+  available: true
+  showInWheel: false
+  chatMessages: [chat-emote-msg-funny-order]
+  chatTriggers:
+    - order
+    - orders
+
+- type: emote
+  id: Overruled
+  name: chat-emote-name-funny-overruled
+  category: Funny
+  available: true
+  showInWheel: false
+  chatMessages: [chat-emote-msg-funny-overruled]
+  chatTriggers:
+    - overruled
+    - overrules

@@ -233,3 +233,29 @@ chat-emote-name-funny-squirm = Squirm
 chat-emote-msg-funny-squirm = squirms in place!
 chat-emote-name-funny-malaysia = Malaysia
 chat-emote-msg-funny-malaysia = admits to blowing up Malaysia!
+
+# Palmtree: Ace Attorney SFX emotes
+chat-emote-name-funny-deskslam = Desk Slam
+chat-emote-msg-funny-deskslam = slams the desk!
+chat-emote-name-funny-evidenceadd = Add Evidence
+chat-emote-msg-funny-evidenceadd = catalogs what {SUBJECT($entity)} considers to be evidence.
+chat-emote-name-funny-present = Present
+chat-emote-msg-funny-present = presents something.
+chat-emote-name-funny-realization = Realization
+chat-emote-msg-funny-realization = realizes something!
+chat-emote-name-funny-whoops = Whoops
+chat-emote-msg-funny-whoops = seems to have had a whoops moment.
+
+# Palmtree: PTBR Ace Attorney callouts
+chat-emote-name-funny-protesto = Protesto!
+chat-emote-msg-funny-protesto = yells, "PROTESTO!"
+chat-emote-name-funny-toma = Toma Essa!
+chat-emote-msg-funny-toma = yells, "TOMA ESSA!"
+chat-emote-name-funny-momento = Um Momento!
+chat-emote-msg-funny-momento = yells, "UM MOMENTO!"
+
+# Palmtree: Ace Attorney courtroom interjections
+chat-emote-name-funny-order = Order!
+chat-emote-msg-funny-order = yells, "ORDER!"
+chat-emote-name-funny-overruled = Overruled!
+chat-emote-msg-funny-overruled = yells, "OVERRULED!"

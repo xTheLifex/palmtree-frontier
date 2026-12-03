@@ -494,6 +494,21 @@ feature.
   (`SendEntityEmote`), and `Objection`/`HoldIt`/`TakeThat` use
   `VocalComponent.SexSupplementalSounds` (`SupplementalFunnyMale`/`Female`) for male/female voices.
   `emotelist` dumps all triggerable emotes as `[*emote = "text"]`, three per line.
+- **Lawyer voice**: `HumanoidCharacterProfile.LawyerVoice` (DB column `lawyer_voice`, migration
+  `AddLawyerVoice`) stores an `emoteSounds` prototype selected from a new "Lawyer Voice" dropdown
+  next to the voice bark picker. `LawyerVoiceComponent` defaults to `LawyerVoiceGeneric` and is
+  applied from the profile in `SharedHumanoidAppearanceSystem.ApplyProfile` (and ensured for every
+  `VocalComponent` mob). Server-side `LawyerVoiceSystem` handles `Objection`, `HoldIt` and `TakeThat`
+  before the normal vocal/mumble handlers, using the selected `LawyerVoice*` set; profiles inherit
+  from `LawyerVoiceGeneric`, so missing clips (e.g. Godot has only Objection) use the generic sound.
+  Corgis/McGriff and parrots have `Emoting` + `LawyerVoice` (`LawyerVoiceDog`/`LawyerVoiceBird`) so
+  admin-controlled animals use their own barks.
+- **Attorney SFX/PTBR emotes**: `DeskSlam`, `EvidenceAdd`, `Present`, `Realization`, `Whoops`,
+  `Order` and `Overruled` are voice-independent and live in the shared funny emote set.
+  `Overruled` has a female override in `SupplementalFunnyFemale`; `Order` only has a male clip and
+  is used for both sexes. `Protesto`, `Toma` and `Momento` are separate PTBR emotes whose sounds
+  come from `SupplementalFunnyFemale` (female) or the shared supplemental set (male/unsexed), so
+  they are available regardless of lawyer voice.
 - **Supplemental emote sounds**: `VocalComponent.SupplementalSounds` (default
   `SupplementalCoyoteEmoteStuff`) lets any vocal mob use any emote sound; `ChatSystem.TryPlayEmoteSound`
   checks the species collection first, then the supplemental one. Server-side `AllowedToUseEmote`

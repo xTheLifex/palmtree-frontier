@@ -163,3 +163,71 @@
   license: "Custom"
   copyright: "Ported from SPLURT-Station-13 (modular_splurt/sound/voice, modular_splurt/sound/misc and modular_sand/sound/voice); the source repository publishes its assets under AGPL-3.0."
   source: "https://github.com/SPLURT-Station/S.P.L.U.R.T-Station-13"
+
+- files: [
+    "voice/ace/voices/apollo_holdit.ogg",
+    "voice/ace/voices/apollo_objection.ogg",
+    "voice/ace/voices/apollo_takethat.ogg",
+    "voice/ace/voices/bird_holdit.ogg",
+    "voice/ace/voices/bird_objection.ogg",
+    "voice/ace/voices/bird_takethat.ogg",
+    "voice/ace/voices/birtdman_holdit.ogg",
+    "voice/ace/voices/birtdman_objection.ogg",
+    "voice/ace/voices/birtdman_takethat.ogg",
+    "voice/ace/voices/byrne_holdit.ogg",
+    "voice/ace/voices/byrne_objection.ogg",
+    "voice/ace/voices/byrne_takethat.ogg",
+    "voice/ace/voices/dog_holdit.ogg",
+    "voice/ace/voices/dog_objection.ogg",
+    "voice/ace/voices/dog_takethat.ogg",
+    "voice/ace/voices/ema_objection.ogg",
+    "voice/ace/voices/franziska_holdit.ogg",
+    "voice/ace/voices/franziska_objection.ogg",
+    "voice/ace/voices/franziska_takethat.ogg",
+    "voice/ace/voices/generic.ogg",
+    "voice/ace/voices/godot_objection.ogg",
+    "voice/ace/voices/klavier_objection.ogg",
+    "voice/ace/voices/kristoph_objection.ogg",
+    "voice/ace/voices/layton_holdit.ogg",
+    "voice/ace/voices/layton_objection.ogg",
+    "voice/ace/voices/layton_takethat.ogg",
+    "voice/ace/voices/mia_holdit.ogg",
+    "voice/ace/voices/mia_objection.ogg",
+    "voice/ace/voices/mia_takethat.ogg",
+    "voice/ace/voices/miles_holdit.ogg",
+    "voice/ace/voices/miles_objection.ogg",
+    "voice/ace/voices/miles_takethat.ogg",
+    "voice/ace/voices/pearl_objection.ogg",
+    "voice/ace/voices/phoenix_holdit.ogg",
+    "voice/ace/voices/phoenix_objection.ogg",
+    "voice/ace/voices/phoenix_takethat.ogg",
+    "voice/ace/voices/ptbr_female_holdit.ogg",
+    "voice/ace/voices/ptbr_female_objection.ogg",
+    "voice/ace/voices/ptbr_female_takethat.ogg",
+    "voice/ace/voices/ptbr_male_holdit.ogg",
+    "voice/ace/voices/ptbr_male_objection.ogg",
+    "voice/ace/voices/ptbr_male_takethat.ogg",
+    "voice/ace/voices/rhoda_objection.ogg",
+    "voice/ace/voices/sherlock_holdit.ogg",
+    "voice/ace/voices/sherlock_objection.ogg",
+    "voice/ace/voices/yuujin_holdit.ogg",
+    "voice/ace/voices/yuujin_objection.ogg",
+    "voice/ace/voices/yuujin_takethat.ogg",
+    "voice/ace/sfx/deskslam.ogg",
+    "voice/ace/sfx/evidenceadd.ogg",
+    "voice/ace/sfx/present.ogg",
+    "voice/ace/sfx/realization.ogg",
+    "voice/ace/sfx/whoops.ogg",
+]
+  license: "Custom"
+  copyright: "Ace Attorney voice clips and sound effects, provided for Palmtree Station. Ace Attorney is a trademark of Capcom."
+  source: "Provided by the Palmtree Station maintainer."
+
+- files: [
+    "voice/ace/voices/order.ogg",
+    "voice/ace/voices/overruled_female.ogg",
+    "voice/ace/voices/overruled_male.ogg",
+]
+  license: "Custom"
+  copyright: "Ace Attorney voice clips and sound effects, provided for Palmtree Station. Ace Attorney is a trademark of Capcom."
+  source: "Provided by the Palmtree Station maintainer."

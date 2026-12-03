@@ -901,6 +901,10 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("text")
                         .HasColumnName("hidden_emote_categories");
 
+                    b.Property<string>("LawyerVoice")
+                        .HasColumnType("text")
+                        .HasColumnName("lawyer_voice");
+
                     b.Property<string>("LegStyle")
                         .IsRequired()
                         .HasColumnType("text")

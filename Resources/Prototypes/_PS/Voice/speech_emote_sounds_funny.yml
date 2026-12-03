@@ -226,6 +226,31 @@
       path: /Audio/_PS/Voice/Emote/Funny/voice/sadness.ogg
     Malaysia:
       path: /Audio/_PS/Voice/Emote/Funny/voice/malaysia.ogg
+    # Palmtree: PTBR lawyer callouts. The shared set uses the male clips; the female set
+    # overrides them below and unsexed mobs fall back to these.
+    Protesto:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/ptbr_male_objection.ogg
+    Toma:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/ptbr_male_takethat.ogg
+    Momento:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/ptbr_male_holdit.ogg
+    # Palmtree: Ace Attorney SFX emotes (voice-independent).
+    DeskSlam:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/sfx/deskslam.ogg
+    EvidenceAdd:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/sfx/evidenceadd.ogg
+    Present:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/sfx/present.ogg
+    Realization:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/sfx/realization.ogg
+    Whoops:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/sfx/whoops.ogg
+    # Palmtree: courtroom interjections. Order has no female variant, so both sexes use
+    # the male clip; Overruled is overridden for female below.
+    Order:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/order.ogg
+    Overruled:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/overruled_male.ogg
 
 - type: emoteSounds
   id: SupplementalFunnyMale
@@ -250,3 +275,11 @@
       collection: PSFunnyHoldItFemale
     TakeThat:
       collection: PSFunnyTakeThatFemale
+    Protesto:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/ptbr_female_objection.ogg
+    Toma:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/ptbr_female_takethat.ogg
+    Momento:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/ptbr_female_holdit.ogg
+    Overruled:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/overruled_female.ogg

@@ -1,0 +1,20 @@
+humanoid-profile-editor-lawyer-voice-label = Lawyer Voice:
+humanoid-profile-editor-lawyer-voice-default = Default (generic)
+humanoid-profile-editor-lawyer-voice-preview-tooltip = Play a preview of the selected lawyer voice
+
+lawyer-voice-apollo = Apollo Justice
+lawyer-voice-birtdman = Birtdman
+lawyer-voice-byrne = Byrne Faraday
+lawyer-voice-godot = Godot
+lawyer-voice-klavier = Klavier Gavin
+lawyer-voice-kristoph = Kristoph Gavin
+lawyer-voice-layton = Professor Layton
+lawyer-voice-miles = Miles Edgeworth
+lawyer-voice-phoenix = Phoenix Wright
+lawyer-voice-sherlock = Sherlock Holmes
+lawyer-voice-yuujin = Yuujin
+lawyer-voice-ema = Ema Skye
+lawyer-voice-franziska = Franziska von Karma
+lawyer-voice-mia = Mia Fey
+lawyer-voice-pearl = Pearl Fey
+lawyer-voice-rhoda = Rhoda Teneiro

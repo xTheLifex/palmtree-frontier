@@ -83,6 +83,15 @@
                                                 HorizontalAlignment="Right" Margin="0 0 4 0" />
                                         <OptionButton Name="VoiceBarkButton" HorizontalAlignment="Right" />
                                     </BoxContainer>
+                                    <!-- Lawyer Voice -->
+                                    <BoxContainer HorizontalExpand="True">
+                                        <Label Text="{Loc 'humanoid-profile-editor-lawyer-voice-label'}" />
+                                        <Control HorizontalExpand="True" />
+                                        <Button Name="LawyerVoicePreviewButton" Text="▶"
+                                                ToolTip="{Loc 'humanoid-profile-editor-lawyer-voice-preview-tooltip'}"
+                                                HorizontalAlignment="Right" Margin="0 0 4 0" />
+                                        <OptionButton Name="LawyerVoiceButton" HorizontalAlignment="Right" />
+                                    </BoxContainer>
                                     <!-- Age -->
                                     <BoxContainer HorizontalExpand="True">
                                         <Label Text="{Loc 'humanoid-profile-editor-age-label'}" />

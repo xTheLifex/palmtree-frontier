@@ -1,0 +1,214 @@
+# Palmtree: Ace Attorney lawyer voices for the Objection, HoldIt and TakeThat emotes.
+# Every set inherits the generic fallback sound, so profiles with a missing clip use it.
+
+- type: emoteSounds
+  id: LawyerVoiceGeneric
+  params:
+    variation: 0.125
+  sound:
+    path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/generic.ogg
+
+- type: emoteSounds
+  id: LawyerVoiceApollo
+  parent: LawyerVoiceGeneric
+  playerSelectable: true
+  name: lawyer-voice-apollo
+  sounds:
+    Objection:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/apollo_objection.ogg
+    HoldIt:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/apollo_holdit.ogg
+    TakeThat:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/apollo_takethat.ogg
+
+- type: emoteSounds
+  id: LawyerVoiceBirtdman
+  parent: LawyerVoiceGeneric
+  playerSelectable: true
+  name: lawyer-voice-birtdman
+  sounds:
+    Objection:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/birtdman_objection.ogg
+    HoldIt:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/birtdman_holdit.ogg
+    TakeThat:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/birtdman_takethat.ogg
+
+- type: emoteSounds
+  id: LawyerVoiceByrne
+  parent: LawyerVoiceGeneric
+  playerSelectable: true
+  name: lawyer-voice-byrne
+  sounds:
+    Objection:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/byrne_objection.ogg
+    HoldIt:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/byrne_holdit.ogg
+    TakeThat:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/byrne_takethat.ogg
+
+- type: emoteSounds
+  id: LawyerVoiceGodot
+  parent: LawyerVoiceGeneric
+  playerSelectable: true
+  name: lawyer-voice-godot
+  sounds:
+    Objection:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/godot_objection.ogg
+
+- type: emoteSounds
+  id: LawyerVoiceKlavier
+  parent: LawyerVoiceGeneric
+  playerSelectable: true
+  name: lawyer-voice-klavier
+  sounds:
+    Objection:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/klavier_objection.ogg
+
+- type: emoteSounds
+  id: LawyerVoiceKristoph
+  parent: LawyerVoiceGeneric
+  playerSelectable: true
+  name: lawyer-voice-kristoph
+  sounds:
+    Objection:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/kristoph_objection.ogg
+
+- type: emoteSounds
+  id: LawyerVoiceLayton
+  parent: LawyerVoiceGeneric
+  playerSelectable: true
+  name: lawyer-voice-layton
+  sounds:
+    Objection:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/layton_objection.ogg
+    HoldIt:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/layton_holdit.ogg
+    TakeThat:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/layton_takethat.ogg
+
+- type: emoteSounds
+  id: LawyerVoiceMiles
+  parent: LawyerVoiceGeneric
+  playerSelectable: true
+  name: lawyer-voice-miles
+  sounds:
+    Objection:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/miles_objection.ogg
+    HoldIt:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/miles_holdit.ogg
+    TakeThat:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/miles_takethat.ogg
+
+- type: emoteSounds
+  id: LawyerVoicePhoenix
+  parent: LawyerVoiceGeneric
+  playerSelectable: true
+  name: lawyer-voice-phoenix
+  sounds:
+    Objection:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/phoenix_objection.ogg
+    HoldIt:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/phoenix_holdit.ogg
+    TakeThat:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/phoenix_takethat.ogg
+
+- type: emoteSounds
+  id: LawyerVoiceSherlock
+  parent: LawyerVoiceGeneric
+  playerSelectable: true
+  name: lawyer-voice-sherlock
+  sounds:
+    Objection:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/sherlock_objection.ogg
+    HoldIt:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/sherlock_holdit.ogg
+
+- type: emoteSounds
+  id: LawyerVoiceYuujin
+  parent: LawyerVoiceGeneric
+  playerSelectable: true
+  name: lawyer-voice-yuujin
+  sounds:
+    Objection:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/yuujin_objection.ogg
+    HoldIt:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/yuujin_holdit.ogg
+    TakeThat:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/yuujin_takethat.ogg
+
+- type: emoteSounds
+  id: LawyerVoiceEma
+  parent: LawyerVoiceGeneric
+  playerSelectable: true
+  name: lawyer-voice-ema
+  sounds:
+    Objection:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/ema_objection.ogg
+
+- type: emoteSounds
+  id: LawyerVoiceFranziska
+  parent: LawyerVoiceGeneric
+  playerSelectable: true
+  name: lawyer-voice-franziska
+  sounds:
+    Objection:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/franziska_objection.ogg
+    HoldIt:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/franziska_holdit.ogg
+    TakeThat:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/franziska_takethat.ogg
+
+- type: emoteSounds
+  id: LawyerVoiceMia
+  parent: LawyerVoiceGeneric
+  playerSelectable: true
+  name: lawyer-voice-mia
+  sounds:
+    Objection:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/mia_objection.ogg
+    HoldIt:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/mia_holdit.ogg
+    TakeThat:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/mia_takethat.ogg
+
+- type: emoteSounds
+  id: LawyerVoicePearl
+  parent: LawyerVoiceGeneric
+  playerSelectable: true
+  name: lawyer-voice-pearl
+  sounds:
+    Objection:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/pearl_objection.ogg
+
+- type: emoteSounds
+  id: LawyerVoiceRhoda
+  parent: LawyerVoiceGeneric
+  playerSelectable: true
+  name: lawyer-voice-rhoda
+  sounds:
+    Objection:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/rhoda_objection.ogg
+
+# Internal animal fallbacks. Not selectable in character creation.
+- type: emoteSounds
+  id: LawyerVoiceDog
+  parent: LawyerVoiceGeneric
+  sounds:
+    Objection:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/dog_objection.ogg
+    HoldIt:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/dog_holdit.ogg
+    TakeThat:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/dog_takethat.ogg
+
+- type: emoteSounds
+  id: LawyerVoiceBird
+  parent: LawyerVoiceGeneric
+  sounds:
+    Objection:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/bird_objection.ogg
+    HoldIt:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/bird_holdit.ogg
+    TakeThat:
+      path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/bird_takethat.ogg

@@ -1,6 +1,7 @@
 using Content.Server.Actions;
 using Content.Server.Chat.Systems;
 using Content.Server.Speech.Components;
+using Content.Shared._PS.Speech; // Palmtree
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Cloning.Events;
 using Content.Shared.Humanoid;
@@ -58,6 +59,7 @@ public sealed partial class VocalSystem : EntitySystem
         // try to add scream action when vocal comp added
         _actions.AddAction(uid, ref component.ScreamActionEntity, component.ScreamAction);
         LoadSounds(uid, component);
+        EnsureComp<LawyerVoiceComponent>(uid); // Palmtree: generic fallback for lawyer emotes
     }
 
     private void OnShutdown(EntityUid uid, VocalComponent component, ComponentShutdown args)

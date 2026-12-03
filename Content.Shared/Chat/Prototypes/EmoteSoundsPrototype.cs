@@ -1,4 +1,5 @@
 using Robust.Shared.Audio;
+using Robust.Shared.Localization;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Array;
 
@@ -43,4 +44,16 @@ public sealed partial class EmoteSoundsPrototype : IPrototype, IInheritingProtot
     [DataField]
     [AlwaysPushInheritance]
     public Dictionary<ProtoId<EmotePrototype>, SoundSpecifier> Sounds = new();
+
+    /// <summary>
+    /// Palmtree: display name in character creation when <see cref="PlayerSelectable"/> is true.
+    /// </summary>
+    [DataField]
+    public LocId? Name;
+
+    /// <summary>
+    /// Palmtree: whether players may select this set as their character's Lawyer Voice.
+    /// </summary>
+    [DataField]
+    public bool PlayerSelectable;
 }

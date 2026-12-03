@@ -372,6 +372,9 @@
   - type: Speech
     speechVerb: Canine
     speechSounds: Dog
+  - type: Emoting # Palmtree: lawyer emotes for admin-controlled animals
+  - type: LawyerVoice # Palmtree
+    sounds: LawyerVoiceDog
   - type: Tag
     tags:
     - CannotSuicide

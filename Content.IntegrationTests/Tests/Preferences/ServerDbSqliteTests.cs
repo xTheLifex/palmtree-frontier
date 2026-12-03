@@ -49,6 +49,7 @@ namespace Content.IntegrationTests.Tests.Preferences
                 FlavorText = "The biggest boy around.",
                 Species = "Human",
                 VoiceBark = "Alto", // Palmtree: voice bark round-trip
+                LawyerVoice = "LawyerVoicePhoenix", // Palmtree: lawyer voice round-trip
                 Age = 21,
                 Height = 1.75f, // Palmtree: height/width round-trip
                 Width = 0.8f, // Palmtree

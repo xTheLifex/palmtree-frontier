@@ -2269,6 +2269,9 @@
   - type: Vocal
     sounds:
       Unsexed: Parrot
+  - type: Emoting # Palmtree: lawyer emotes for admin-controlled animals
+  - type: LawyerVoice # Palmtree
+    sounds: LawyerVoiceBird
   - type: ActiveListener
   - type: Vocalizer
   - type: RadioVocalizer
@@ -2941,6 +2944,9 @@
   - type: Speech
     speechVerb: Canine
     speechSounds: Dog
+  - type: Emoting # Palmtree: lawyer emotes for admin-controlled animals
+  - type: LawyerVoice # Palmtree
+    sounds: LawyerVoiceDog
   - type: Fixtures
     fixtures:
       fix1:
