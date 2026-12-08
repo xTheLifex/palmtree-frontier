@@ -321,3 +321,8 @@ Resources/MapImages
 # repo and upload the folders to the live server manually.
 Resources/Audio/_PS/Jukebox/
 Resources/Prototypes/_PS/Jukebox/
+
+# Prototype Studio build/publish output
+Tools/PrototypeStudio/**/bin/
+Tools/PrototypeStudio/**/obj/
+Tools/PrototypeStudio/artifacts/

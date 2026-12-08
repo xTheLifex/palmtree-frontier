@@ -1,0 +1,477 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:media="using:Avalonia.Media"
+        x:Class="PrototypeStudio.App.MainWindow"
+        Title="Prototype Studio"
+        Width="1500"
+        Height="950"
+        MinWidth="1120"
+        MinHeight="720"
+        WindowStartupLocation="CenterScreen">
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <Border Grid.Row="0"
+            Background="#11141C"
+            BorderBrush="{DynamicResource AppBorderBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="20,12">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Border Width="38" Height="38" CornerRadius="10"
+                  Background="{DynamicResource AppAccentSoftBrush}"
+                  BorderBrush="#2F5A7D" BorderThickness="1">
+            <TextBlock Text="PS"
+                       FontSize="13" FontWeight="Bold"
+                       Foreground="{DynamicResource AppAccentBrush}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel VerticalAlignment="Center" Spacing="1">
+            <TextBlock Text="Prototype Studio" FontSize="17" FontWeight="Bold" />
+            <TextBlock Text="SS14 entity workbench" Classes="muted" FontSize="11" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
+          <StackPanel Spacing="1">
+            <TextBlock Text="IMAGE EDITOR" Classes="kicker" />
+            <TextBlock Text="{Binding EditorName}" FontSize="12" />
+          </StackPanel>
+          <Button Content="Run YAML linter" Classes="ghost" Command="{Binding RunLinterCommand}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Border Grid.Row="1"
+            Background="#0F1219"
+            BorderBrush="{DynamicResource AppBorderBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="20,10">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+        <TextBlock Text="WORKSPACE" Classes="kicker" VerticalAlignment="Center" Margin="0,0,12,0" />
+        <TextBox Grid.Column="1"
+                 Text="{Binding WorkspacePath, UpdateSourceTrigger=PropertyChanged}"
+                 Watermark="/path/to/palmtree-frontier" />
+        <Button Grid.Column="2" Content="Load" Classes="primary" Command="{Binding LoadWorkspaceCommand}" Margin="8,0,0,0" />
+        <Button Grid.Column="3" Content="Rescan" Classes="ghost" Command="{Binding RescanCommand}" Margin="8,0,0,0" />
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="2" ColumnDefinitions="220,400,*">
+      <Border Grid.Column="0"
+              Background="#10131A"
+              BorderBrush="{DynamicResource AppBorderBrush}"
+              BorderThickness="0,0,1,0"
+              Padding="14,16">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Spacing="2" Margin="4,0,4,12">
+            <TextBlock Text="LIBRARY" Classes="kicker" />
+            <TextBlock Text="Entity catalog" Classes="muted" FontSize="11" />
+          </StackPanel>
+          <ListBox ItemsSource="{Binding Categories}"
+                   SelectedItem="{Binding SelectedCategory}"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Grid ColumnDefinitions="*,Auto" Margin="9,7">
+                  <TextBlock Text="{Binding Name}" FontSize="12" VerticalAlignment="Center" />
+                  <Border Grid.Column="1" Classes="badge" Background="#1B2230" Padding="6,2">
+                    <TextBlock Text="{Binding CountDisplay}" Classes="badgeText"
+                               Foreground="{DynamicResource AppMutedBrush}" />
+                  </Border>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+
+      <Border Grid.Column="1"
+              Background="{DynamicResource AppSurfaceBrush}"
+              BorderBrush="{DynamicResource AppBorderBrush}"
+              BorderThickness="0,0,1,0"
+              Padding="14,16">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Spacing="8">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="Prototypes" Classes="h2" />
+              <TextBlock Grid.Column="1" Text="{Binding ResultSummary}" Classes="muted"
+                         FontSize="10" VerticalAlignment="Center" />
+            </Grid>
+            <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                     Watermark="Search id, name, path, parent..." />
+          </StackPanel>
+
+          <Grid Margin="0,10,0,0">
+            <ListBox ItemsSource="{Binding FilteredPrototypes}"
+                     SelectedItem="{Binding SelectedPrototype}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Border Margin="4,3" Padding="11,9" Background="Transparent">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                      <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"
+                                 TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                      <Border Grid.Column="1" Classes="badge" Padding="6,2" VerticalAlignment="Top">
+                        <TextBlock Text="{Binding CategoryLabel}" Classes="badgeText" />
+                      </Border>
+                      <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Id}"
+                                 Classes="muted mono" FontSize="10" TextTrimming="CharacterEllipsis" />
+                      <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal"
+                                  Spacing="6" Margin="0,4,0,0">
+                        <Border Classes="badge abstract" IsVisible="{Binding Abstract}" Padding="6,2">
+                          <TextBlock Text="abstract" FontSize="9"
+                                     Foreground="{DynamicResource AppWarningBrush}" />
+                        </Border>
+                        <TextBlock Text="{Binding ParentsLabel}" Classes="muted" FontSize="10"
+                                   MaxWidth="330" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Text="No prototypes match this filter."
+                       Classes="muted" FontSize="12"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       IsVisible="{Binding HasNoResults}" />
+          </Grid>
+        </DockPanel>
+      </Border>
+
+      <Border Grid.Column="2" Padding="18,16">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,14">
+            <StackPanel Spacing="7">
+              <TextBlock Text="SELECTED ENTITY" Classes="kicker" />
+              <TextBlock Text="{Binding DetailName}" Classes="h1" TextWrapping="Wrap" />
+              <WrapPanel>
+                <Border Classes="badge" Margin="0,0,8,0">
+                  <TextBlock Text="{Binding DetailCategory}" Classes="badgeText" />
+                </Border>
+                <Border Classes="badge managed" Margin="0,0,8,0" IsVisible="{Binding DetailIsManaged}">
+                  <TextBlock Text="managed" FontSize="10" FontWeight="SemiBold"
+                             Foreground="{DynamicResource AppSuccessBrush}" />
+                </Border>
+                <TextBlock Text="{Binding DetailId}" Classes="mono muted" FontSize="11"
+                           VerticalAlignment="Center" Margin="0,0,12,0" />
+                <TextBlock Text="{Binding DetailFile}" Classes="muted" FontSize="10"
+                           VerticalAlignment="Center" />
+              </WrapPanel>
+              <TextBlock Text="{Binding DetailParents}" Classes="muted" FontSize="10" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding DetailManagedLabel}" Classes="success" FontSize="10"
+                         TextWrapping="Wrap" IsVisible="{Binding DetailIsManaged}" />
+              <Border Classes="lockBanner" IsVisible="{Binding ShowEditLock}" Margin="0,4,0,0">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="READ-ONLY PROTOTYPE" Classes="kicker"
+                             Foreground="{DynamicResource AppWarningBrush}" />
+                  <TextBlock Text="{Binding EditLockMessage}" Classes="warning"
+                             FontSize="11" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+              <Button Content="Open folder" Classes="ghost small" Command="{Binding OpenSourceFolderCommand}" />
+              <Button Content="Refresh" Classes="ghost small" Command="{Binding RefreshSelectedCommand}" />
+            </StackPanel>
+          </Grid>
+
+          <TabControl x:Name="DetailTabs">
+            <TabItem Header="Overview">
+              <ScrollViewer>
+                <StackPanel Margin="0,10,0,0" Spacing="14">
+                  <Border Classes="card">
+                    <StackPanel Spacing="10">
+                      <TextBlock Text="Identity" Classes="h2" />
+                      <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+                        <TextBlock Text="Name" Classes="muted" VerticalAlignment="Center" />
+                        <TextBox Grid.Column="1" Text="{Binding OverviewName, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsSelectedReadOnly}" />
+                        <TextBlock Grid.Row="1" Text="Description" Classes="muted" VerticalAlignment="Top" Margin="0,7,0,0" />
+                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding OverviewDescription, UpdateSourceTrigger=PropertyChanged}"
+                                 AcceptsReturn="True" TextWrapping="Wrap" MinHeight="62" IsReadOnly="{Binding IsSelectedReadOnly}" />
+                        <TextBlock Grid.Row="2" Text="Suffix" Classes="muted" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding OverviewSuffix, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsSelectedReadOnly}" />
+                      </Grid>
+                      <Button Content="Save identity" Classes="primary" HorizontalAlignment="Left"
+                              IsEnabled="{Binding CanEditSelected}" Command="{Binding SaveOverviewCommand}" />
+                    </StackPanel>
+                  </Border>
+
+                  <Border Classes="card">
+                    <StackPanel Spacing="9">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Quick component fields" Classes="h2" />
+                        <TextBlock Grid.Column="1" Text="curated scalar fields"
+                                   Classes="muted" FontSize="10" VerticalAlignment="Center" />
+                      </Grid>
+                      <TextBlock Text="Use the YAML tab for lists and nested mappings."
+                                 Classes="muted" FontSize="11" />
+                      <ItemsControl ItemsSource="{Binding QuickFields}" IsEnabled="{Binding CanEditSelected}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <Grid ColumnDefinitions="235,*" Margin="0,3">
+                              <TextBlock Text="{Binding Label}" Classes="muted mono" FontSize="10"
+                                         TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" />
+                              <TextBox Grid.Column="1" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                                       Watermark="{Binding Hint}" FontSize="12" />
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <Button Content="Save quick fields" Classes="primary" HorizontalAlignment="Left"
+                              IsEnabled="{Binding CanEditSelected}" Command="{Binding SaveQuickFieldsCommand}" />
+                    </StackPanel>
+                  </Border>
+
+                  <Border Classes="card">
+                    <StackPanel Spacing="7">
+                      <TextBlock Text="Inheritance" Classes="h2" />
+                      <TextBlock Text="Parent chain" Classes="kicker" Margin="0,3,0,0" />
+                      <TextBlock Text="{Binding DetailParents}" TextWrapping="Wrap" FontSize="12" />
+                      <TextBlock Text="Effective components" Classes="kicker" Margin="0,7,0,0" />
+                      <TextBlock Text="{Binding DetailComponents}" Classes="muted"
+                                 TextWrapping="Wrap" FontSize="11" />
+                      <TextBlock Text="{Binding DetailWarnings}" Classes="warning"
+                                 TextWrapping="Wrap" FontSize="11" />
+                    </StackPanel>
+                  </Border>
+
+                  <Border Classes="card">
+                    <StackPanel Spacing="9">
+                      <TextBlock Text="Create a variant / new prototype" Classes="h2" />
+                      <TextBlock Text="The variant inherits everything from the selected prototype. Check 'copy textures' to clone its RSI and point the visual components at the copy."
+                                 Classes="muted" TextWrapping="Wrap" FontSize="11" />
+                      <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
+                        <TextBlock Text="New ID" Classes="muted" VerticalAlignment="Center" />
+                        <TextBox Grid.Column="1" Text="{Binding VariantId, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Grid.Row="1" Text="Name" Classes="muted" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding VariantName, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Grid.Row="2" Text="Description" Classes="muted" VerticalAlignment="Top" Margin="0,7,0,0" />
+                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding VariantDescription, UpdateSourceTrigger=PropertyChanged}"
+                                 AcceptsReturn="True" TextWrapping="Wrap" MinHeight="52" />
+                        <TextBlock Grid.Row="3" Text="Suffix" Classes="muted" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding VariantSuffix, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Grid.Row="4" Text="YAML file" Classes="muted" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding VariantDestination, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Grid.Row="5" Text="New RSI" Classes="muted" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding VariantRsiPath, UpdateSourceTrigger=PropertyChanged}" />
+                      </Grid>
+                      <CheckBox Content="Copy donor RSI to the new path (for respriting)"
+                                IsChecked="{Binding VariantCopyTextures}" />
+                      <Button Content="Create variant" Classes="primary" HorizontalAlignment="Left"
+                              Command="{Binding CreateVariantCommand}" />
+                      <TextBlock Text="{Binding VariantStatus}" Classes="success"
+                                 TextWrapping="Wrap" FontSize="11" />
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="YAML">
+              <DockPanel Margin="0,10,0,0">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,10">
+                  <Button Content="Save YAML" Classes="primary" IsEnabled="{Binding CanEditSelected}" Command="{Binding SaveYamlCommand}" />
+                  <Button Content="Reload from disk" Classes="ghost" Command="{Binding ReloadYamlCommand}" />
+                  <TextBlock Text="{Binding YamlStatus}" Classes="muted" FontSize="10"
+                             VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <Border Classes="surface" Padding="0">
+                  <TextBox Text="{Binding YamlText, UpdateSourceTrigger=PropertyChanged}"
+                           AcceptsReturn="True"
+                           TextWrapping="Wrap"
+                           FontFamily="monospace"
+                           FontSize="12"
+                           IsReadOnly="{Binding IsSelectedReadOnly}"
+                           ScrollViewer.VerticalScrollBarVisibility="Auto"
+                           Background="Transparent"
+                           BorderThickness="0"
+                           CornerRadius="10"
+                           Padding="12" />
+                </Border>
+              </DockPanel>
+            </TabItem>
+
+            <TabItem Header="Assets / Resprite">
+              <Grid ColumnDefinitions="360,*" Margin="0,10,0,0">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Top" Text="{Binding AssetSummary}" Classes="muted"
+                             FontSize="11" Margin="0,0,0,8" />
+                  <ListBox ItemsSource="{Binding Assets}" SelectedItem="{Binding SelectedAsset}"
+                           ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate>
+                        <Border Margin="3" Padding="10,8" Background="Transparent">
+                          <Grid ColumnDefinitions="Auto,*">
+                            <Border Width="8" Height="8" CornerRadius="4" Margin="0,4,9,0"
+                                    VerticalAlignment="Top" Background="{DynamicResource AppSuccessBrush}"
+                                    IsVisible="{Binding IsOk}" />
+                            <Border Width="8" Height="8" CornerRadius="4" Margin="0,4,9,0"
+                                    VerticalAlignment="Top" Background="{DynamicResource AppWarningBrush}"
+                                    IsVisible="{Binding IsMissing}" />
+                            <StackPanel Grid.Column="1" Spacing="2">
+                              <TextBlock Text="{Binding DisplayLabel}" FontWeight="SemiBold"
+                                         FontSize="11" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{Binding Status}" Classes="muted" FontSize="10"
+                                         TextWrapping="Wrap" />
+                            </StackPanel>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </DockPanel>
+
+                <ScrollViewer Grid.Column="1" Margin="14,0,0,0">
+                  <StackPanel Spacing="12">
+                    <Border Classes="card" Padding="16">
+                      <Grid ColumnDefinitions="220,*">
+                        <Border Background="#0A0C11"
+                                BorderBrush="{DynamicResource AppBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Width="220" Height="220"
+                                HorizontalAlignment="Left">
+                          <Image Source="{Binding SelectedAsset.Preview}"
+                                 Stretch="Uniform" Margin="8"
+                                 media:RenderOptions.BitmapInterpolationMode="None" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="16,0,0,0" Spacing="5">
+                          <TextBlock Text="SELECTED REFERENCE" Classes="kicker" />
+                          <TextBlock Text="{Binding SelectedAsset.DisplayLabel}" Classes="h2"
+                                     TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding SelectedAsset.Status}" Classes="success"
+                                     FontSize="11" IsVisible="{Binding SelectedAsset.IsOk}" />
+                          <TextBlock Text="{Binding SelectedAsset.Status}" Classes="warning"
+                                     FontSize="11" IsVisible="{Binding SelectedAsset.IsMissing}" />
+                          <TextBlock Text="{Binding SelectedAsset.RsiPath}" Classes="mono muted"
+                                     FontSize="10" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding SelectedAsset.PngPath}" Classes="mono muted"
+                                     FontSize="10" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding SelectedAsset.Dimensions}" Classes="muted"
+                                     FontSize="10" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding SelectedAsset.License}" Classes="muted"
+                                     FontSize="10" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding SelectedAsset.Copyright}" Classes="muted"
+                                     FontSize="10" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding SelectedAsset.PreviewError}" Classes="warning"
+                                     FontSize="10" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+
+                    <WrapPanel Orientation="Horizontal">
+                      <Button Content="Open PNG in editor" Classes="primary" Margin="0,0,8,8"
+                              Command="{Binding OpenSelectedAssetCommand}" />
+                      <Button Content="Open all referenced images" Classes="ghost" Margin="0,0,8,8"
+                              Command="{Binding OpenAllAssetsCommand}" />
+                      <Button Content="Open RSI folder" Classes="ghost" Margin="0,0,8,8"
+                              Command="{Binding OpenRsiFolderCommand}" />
+                      <Button Content="Open meta.json" Classes="ghost" Margin="0,0,8,8"
+                              Command="{Binding OpenMetaCommand}" />
+                      <Button Content="Reload from disk" Classes="ghost" Margin="0,0,8,8"
+                              Command="{Binding RefreshSelectedCommand}" />
+                    </WrapPanel>
+
+                    <Border Classes="card">
+                      <TextBlock Text="Use 'Open all referenced images' to repaint the icon, equipped states and inhand states in one pass. Save in the external editor, then reload from disk to refresh the previews."
+                                 Classes="muted" TextWrapping="Wrap" FontSize="11" />
+                    </Border>
+                  </StackPanel>
+                </ScrollViewer>
+              </Grid>
+            </TabItem>
+
+            <TabItem Header="Settings">
+              <DockPanel Margin="0,10,0,0">
+                <Button DockPanel.Dock="Bottom" Content="Save settings" Classes="primary"
+                        HorizontalAlignment="Left" Margin="0,10,0,0"
+                        Command="{Binding SaveSettingsCommand}" />
+                <ScrollViewer>
+                  <StackPanel Spacing="14">
+                  <Border Classes="card">
+                    <StackPanel Spacing="9">
+                      <TextBlock Text="External image editor" Classes="h2" />
+                      <TextBlock Text="Leave blank to auto-detect Paint.NET (Windows), Pinta (Linux), Aseprite, LibreSprite or GIMP. Use {file} as the file placeholder."
+                                 Classes="muted" TextWrapping="Wrap" FontSize="11" />
+                      <TextBox Text="{Binding EditorCommand, UpdateSourceTrigger=PropertyChanged}"
+                               Watermark="pinta {file}" />
+                      <TextBlock Text="{Binding EditorName}" Classes="muted" FontSize="11" />
+                    </StackPanel>
+                  </Border>
+
+                  <Border Classes="card">
+                    <StackPanel Spacing="9">
+                      <TextBlock Text="Editing permissions" Classes="h2" />
+                      <CheckBox Content="Advanced user mode"
+                                IsChecked="{Binding AdvancedUserMode}" />
+                      <TextBlock Text="Allows editing prototypes that do not carry the Prototype Studio managed marker. Managed variants remain editable without this mode."
+                                 Classes="muted" TextWrapping="Wrap" FontSize="11" />
+                    </StackPanel>
+                  </Border>
+
+                  <Border Classes="card">
+                    <StackPanel Spacing="9">
+                      <TextBlock Text="Variant defaults" Classes="h2" />
+                      <CheckBox Content="Copy donor RSI by default when creating variants"
+                                IsChecked="{Binding CopyTexturesByDefault}" />
+                      <TextBlock Text="Useful for respriting. Turn it off when creating stat-only variants of guns or items."
+                                 Classes="muted" TextWrapping="Wrap" FontSize="11" />
+                    </StackPanel>
+                  </Border>
+
+                  <Border Classes="card">
+                    <StackPanel Spacing="9">
+                      <TextBlock Text="Backups" Classes="h2" />
+                      <CheckBox Content="Create a backup before overwriting a file"
+                                IsChecked="{Binding BackupsEnabled}" />
+                      <TextBlock Text="Backup directory (blank uses the per-user default)"
+                                 Classes="muted" FontSize="11" />
+                      <TextBox Text="{Binding BackupDirectorySetting, UpdateSourceTrigger=PropertyChanged}" />
+                      <TextBlock Text="{Binding SettingsPath}" Classes="mono muted"
+                                 FontSize="10" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Border>
+
+                  </StackPanel>
+                </ScrollViewer>
+              </DockPanel>
+            </TabItem>
+
+            <TabItem Header="Validation">
+              <DockPanel Margin="0,10,0,0">
+                <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,10">
+                  <TextBlock Text="YAML validation" Classes="h2" />
+                  <TextBlock Text="Builds Content.YAMLLinter first (refreshing the copied server/client assemblies), then runs it against the whole repository."
+                             Classes="muted" TextWrapping="Wrap" FontSize="11" />
+                  <Button Content="Run full YAML linter" Classes="primary" HorizontalAlignment="Left"
+                          Command="{Binding RunLinterCommand}" />
+                </StackPanel>
+                <Border Classes="surface" Padding="0">
+                  <TextBox Text="{Binding LinterOutput}" AcceptsReturn="True" IsReadOnly="True"
+                           Watermark="No linter run yet."
+                           FontFamily="monospace" FontSize="11" TextWrapping="NoWrap"
+                           Background="Transparent" BorderThickness="0" CornerRadius="10" Padding="12" />
+                </Border>
+              </DockPanel>
+            </TabItem>
+          </TabControl>
+        </DockPanel>
+      </Border>
+    </Grid>
+
+    <Border Grid.Row="3"
+            Background="#0B0D12"
+            BorderBrush="{DynamicResource AppBorderBrush}"
+            BorderThickness="0,1,0,0"
+            Padding="18,8">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Border Classes="statusDot" Margin="0,0,8,0" />
+        <TextBlock Grid.Column="1" Text="{Binding StatusText}" Classes="muted" FontSize="11"
+                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12">
+          <TextBlock Text="{Binding BusyLabel}" Classes="muted" FontSize="10" />
+          <TextBlock Text="{Binding ResultSummary}" Classes="muted" FontSize="10" />
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>
