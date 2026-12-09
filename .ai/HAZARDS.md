@@ -824,8 +824,10 @@ so these fail only in CI:
   prototype fails at runtime with `UnknownPrototypeException` even though the linter accepts it.
   `SupplementalFunnyMale`/`Female` are therefore concrete `emoteSounds` prototypes.
 - The chat-trigger path (`*trigger`) is separate from `TryEmoteWithChat`: without special handling
-  it sends the raw trigger text, not `ChatMessages`. `SendEntityEmote` now replaces the action with
-  the localized message for `EmoteCategory.Funny` only.
+  it sends the raw trigger text, not `ChatMessages`. `SendEntityEmote` replaces the action with the
+  localized message for `EmoteCategory.Funny` and for prototypes with
+  `EmotePrototype.UseChatMessagesForTriggers: true` (e.g. `ClearThroat`, so `*clear` prints
+  "clears their throat." rather than "clear.").
 - `emotelist` runs from the server console with no attached entity; pass a string as the Fluent
   `entity` argument (neuter fallback) instead of `EntityUid.Invalid`, which logs
   `MetaDataComponent` KeyNotFound errors for pronoun functions.
@@ -965,3 +967,36 @@ so these fail only in CI:
 - **Symptoms to suspect this first:** duplicate ropes/beams, effect playing twice per click, an
   effect that appears after the animation already finished, or different clients seeing a different
   number of effects. Check the hook location and the network relay before tuning the visual.
+
+## 31. IC chat formatting (2026-12)
+
+- **Markers are `+bold+` and `|italic|`.** Do not use `*`: it is `SharedChatSystem.EmotesAltPrefix`
+  and `ChatUIController.SplitInputContents` routes a leading `*` to the emote channel before the
+  server sees it. Do not use `%`: in SS13 it is the singing prefix, and it is reserved here for a
+  possible sing implementation.
+- **The parser is `ChatFormatting` in `Content.Shared/Chat`.** It only emits `[bold]` and `[italic]`;
+  every text run goes through `FormattedMessage.EscapeText`, so raw player markup such as
+  `[bold]...[/bold]` stays literal. Do not use `FromMarkupOrThrow` on player input.
+- **Delimiters only match at word boundaries.** An opening delimiter must be at the start or follow
+  a non-letter/digit and must be followed by non-whitespace; a closing delimiter must follow
+  non-whitespace and be at the end or followed by a non-letter/digit. This keeps `C++`, `1+2+3`,
+  `A | B | C`, URLs, and `snake_case` literal. Unmatched or overlapping delimiters render literally;
+  `\+`, `\|`, and `\\` are escapes.
+- **Sanitize plain text, not markup.** `SanitizeMessageCapital` and `SanitizeMessagePeriod` skip
+  leading/trailing markers; `GetSpeechVerb` must see the plain text, otherwise `+hello!!+` never
+  selects the strong-exclamation/yelling verb because the string ends in `+`.
+- **Keep plain text alongside markup.** `EntitySpokeEvent.PlainMessage` is the marker-free text for
+  listeners, circuitry, speech sounds, and anything that displays or replays speech. `Message` is
+  kept raw for radio relay/formatting. `ChatMessage.Message` is plain; `WrappedMessage` is markup.
+  `ListenEvent.Message` is plain and `ListenEvent.RawMessage` carries the formatting markers for
+  radio/telephone/handheld-microphone re-transmission; display/storage consumers use `Message`.
+- **Whisper obfuscation operates on `ChatFormatRun`s.** It replaces characters with `~` one-for-one
+  and preserves styles so `+bold+`/`|italic|` survive the static. Do not parse or obfuscate the
+  final markup string.
+- **Radio degradation operates on plain text.** `RadioMessageDataHolder.Message` is plain text;
+  `MangleMessage` would otherwise drop or replace `[bold]`/`[italic]` tags. Degraded radio may lose
+  formatting, which is acceptable.
+- **Server kill switch:** `ic.chat_formatting` (default true). `ChatSystem.ParseChatFormatting`
+  bypasses the parser and escapes the input when disabled.
+- Tests live in `Content.Tests/Shared/Chat/ChatFormattingTest.cs`; add cases for every new delimiter
+  or boundary rule.

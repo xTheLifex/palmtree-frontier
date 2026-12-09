@@ -251,6 +251,9 @@
       path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/order.ogg
     Overruled:
       path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/overruled_male.ogg
+    # Palmtree: clear-throat fallback for entities without a sex-specific supplemental set.
+    ClearThroat:
+      collection: ClearThroatSounds
 
 - type: emoteSounds
   id: SupplementalFunnyMale
@@ -263,6 +266,8 @@
       collection: PSFunnyHoldItMale
     TakeThat:
       collection: PSFunnyTakeThatMale
+    ClearThroat:
+      path: /Audio/_PS/Voice/Emote/ClearThroat/clear_m.ogg
 
 - type: emoteSounds
   id: SupplementalFunnyFemale
@@ -275,6 +280,8 @@
       collection: PSFunnyHoldItFemale
     TakeThat:
       collection: PSFunnyTakeThatFemale
+    ClearThroat:
+      path: /Audio/_PS/Voice/Emote/ClearThroat/clear_f.ogg
     Protesto:
       path: /Audio/_PS/Voice/Emote/Funny/voice/ace/voices/ptbr_female_objection.ogg
     Toma:

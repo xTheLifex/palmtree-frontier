@@ -38,7 +38,7 @@ public sealed class CircuitHearingSystem : EntitySystem
         QueueForNearby(
             ev.Source,
             "speech",
-            ev.ObfuscatedMessage ?? ev.Message);
+            ev.ObfuscatedMessage ?? ev.PlainMessage);
     }
 
     private void OnEmote(EmotePerformedEvent ev)

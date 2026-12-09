@@ -35,3 +35,26 @@
   - keemstar
   - screamkeems
   - screamkeemstar
+
+# Palmtree: ported from SPLURT SS13 (/datum/emote/living/carbon/human/clear_throat).
+- type: emote
+  id: ClearThroat
+  name: chat-emote-name-clear-throat
+  category: Vocal
+  available: true
+  icon: Interface/Emotes/cough.png
+  chatMessages: [chat-emote-msg-clear-throat]
+  useChatMessagesForTriggers: true
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    tags:
+    - SiliconEmotes
+  chatTriggers:
+  - clear
+  - clears
+  - clearthroat
+  - clearsthroat
+  - clears throat
+  - clears their throat

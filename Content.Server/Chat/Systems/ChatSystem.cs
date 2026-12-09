@@ -429,7 +429,11 @@ public sealed partial class ChatSystem : SharedChatSystem
         if (message.Length == 0)
             return;
 
-        var speech = GetSpeechVerb(source, message);
+        var formatted = ParseChatFormatting(message);
+        if (formatted.PlainText.Length == 0)
+            return;
+
+        var speech = GetSpeechVerb(source, formatted.PlainText);
 
         // get the entity's apparent name (if no override provided).
         string name;
@@ -454,11 +458,11 @@ public sealed partial class ChatSystem : SharedChatSystem
             ("verb", Loc.GetString(_random.Pick(speech.SpeechVerbStrings))),
             ("fontType", speech.FontId),
             ("fontSize", speech.FontSize),
-            ("message", FormattedMessage.EscapeText(message)));
+            ("message", formatted.Markup));
 
-        SendInVoiceRange(ChatChannel.Local, message, wrappedMessage, source, range);
+        SendInVoiceRange(ChatChannel.Local, formatted.PlainText, wrappedMessage, source, range);
 
-        var ev = new EntitySpokeEvent(source, message, null, null);
+        var ev = new EntitySpokeEvent(source, message, null, null, formatted.PlainText);
         RaiseLocalEvent(source, ev, true);
 
         // To avoid logging any messages sent by entities that are not players, like vendors, cloning, etc.
@@ -497,11 +501,18 @@ public sealed partial class ChatSystem : SharedChatSystem
         if (!_actionBlocker.CanSpeak(source) && !ignoreActionBlocker)
             return;
 
-        var message = TransformSpeech(source, FormattedMessage.RemoveMarkupOrThrow(originalMessage));
+        var transformedMessage = TransformSpeech(source, FormattedMessage.RemoveMarkupOrThrow(originalMessage));
+        if (transformedMessage.Length == 0)
+            return;
+
+        var formatted = ParseChatFormatting(transformedMessage);
+        var message = formatted.PlainText;
         if (message.Length == 0)
             return;
 
-        var obfuscatedMessage = ObfuscateMessageReadability(message, 0.2f);
+        var obfuscatedRuns = ObfuscateMessageRuns(formatted.Runs, 0.2f);
+        var obfuscatedMessage = ChatFormatting.ToPlainText(obfuscatedRuns);
+        var obfuscatedMarkup = ChatFormatting.Render(obfuscatedRuns);
 
         // get the entity's name by visual identity (if no override provided).
         string nameIdentity = FormattedMessage.EscapeText(nameOverride ?? Identity.Name(source, EntityManager));
@@ -520,13 +531,13 @@ public sealed partial class ChatSystem : SharedChatSystem
         name = FormattedMessage.EscapeText(name);
 
         var wrappedMessage = Loc.GetString("chat-manager-entity-whisper-wrap-message",
-            ("entityName", name), ("message", FormattedMessage.EscapeText(message)));
+            ("entityName", name), ("message", formatted.Markup));
 
         var wrappedobfuscatedMessage = Loc.GetString("chat-manager-entity-whisper-wrap-message",
-            ("entityName", nameIdentity), ("message", FormattedMessage.EscapeText(obfuscatedMessage)));
+            ("entityName", nameIdentity), ("message", obfuscatedMarkup));
 
         var wrappedUnknownMessage = Loc.GetString("chat-manager-entity-whisper-unknown-wrap-message",
-            ("message", FormattedMessage.EscapeText(obfuscatedMessage)));
+            ("message", obfuscatedMarkup));
 
 
         foreach (var (session, data) in GetRecipients(source, WhisperMuffledRange))
@@ -552,10 +563,10 @@ public sealed partial class ChatSystem : SharedChatSystem
 
         _replay.RecordServerMessage(new ChatMessage(ChatChannel.Whisper, message, wrappedMessage, GetNetEntity(source), null, MessageRangeHideChatForReplay(range)));
 
-        var ev = new EntitySpokeEvent(source, message, channel, obfuscatedMessage);
+        var ev = new EntitySpokeEvent(source, transformedMessage, channel, obfuscatedMessage, message);
         RaiseLocalEvent(source, ev, true);
         if (!hideLog)
-            if (originalMessage == message)
+            if (originalMessage == transformedMessage)
             {
                 if (name != Name(source))
                     _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Whisper from {ToPrettyString(source):user} as {name}: {originalMessage}.");
@@ -566,10 +577,10 @@ public sealed partial class ChatSystem : SharedChatSystem
             {
                 if (name != Name(source))
                     _adminLogger.Add(LogType.Chat, LogImpact.Low,
-                    $"Whisper from {ToPrettyString(source):user} as {name}, original: {originalMessage}, transformed: {message}.");
+                    $"Whisper from {ToPrettyString(source):user} as {name}, original: {originalMessage}, transformed: {transformedMessage}.");
                 else
                     _adminLogger.Add(LogType.Chat, LogImpact.Low,
-                    $"Whisper from {ToPrettyString(source):user}, original: {originalMessage}, transformed: {message}.");
+                    $"Whisper from {ToPrettyString(source):user}, original: {originalMessage}, transformed: {transformedMessage}.");
             }
     }
 
@@ -593,39 +604,52 @@ public sealed partial class ChatSystem : SharedChatSystem
 
         bool emoteEventInvoked = false; // Frontier: track emote event
         EmotePrototype? triggeredEmote = null;
+
+        // Palmtree: parse player-authored formatting before trigger lookup so "*+clear+" still
+        // matches the "clear" trigger. Localized/wheel messages are treated as plain text.
+        var formatted = checkEmote
+            ? ParseChatFormatting(FormattedMessage.RemoveMarkupOrThrow(action))
+            : FormattedChatText.FromPlain(action);
+        var plainAction = formatted.PlainText;
+
         if (checkEmote &&
-            !TryEmoteChatInput(source, action, out emoteEventInvoked, out triggeredEmote)) // Frontier: track emote event
+            !TryEmoteChatInput(source, plainAction, out emoteEventInvoked, out triggeredEmote)) // Frontier: track emote event
         {
             return;
         }
 
-        // Palmtree: SPLURT Funny emotes carry their own third-person message, so show that instead
+        // Palmtree: some emotes carry their own third-person message, so show that instead
         // of echoing the raw chat trigger (e.g. "*laugh2" -> "laughs like a king.").
-        if (triggeredEmote is { Category: EmoteCategory.Funny } && triggeredEmote.ChatMessages.Count > 0)
+        // Funny emotes always do this; regular prototypes can opt in with
+        // UseChatMessagesForTriggers (e.g. "*clear" -> "clears their throat.").
+        if (triggeredEmote is { } emote &&
+            emote.ChatMessages.Count > 0 &&
+            (emote.Category == EmoteCategory.Funny || emote.UseChatMessagesForTriggers))
         {
-            action = Loc.GetString(_random.Pick(triggeredEmote.ChatMessages), ("entity", source));
+            plainAction = Loc.GetString(_random.Pick(emote.ChatMessages), ("entity", source));
+            formatted = FormattedChatText.FromPlain(plainAction);
         }
 
         // Emotes use Identity.Name, since it doesn't actually involve your voice at all.
         var wrappedMessage = Loc.GetString("chat-manager-entity-me-wrap-message",
             ("entityName", name),
             ("entity", ent),
-            ("message", FormattedMessage.RemoveMarkupOrThrow(action)));
+            ("message", formatted.Markup));
 
         // Frontier: send custom emotes through custom event
         if (!emoteEventInvoked)
         {
-            var ev = new NFEntityEmotedEvent(action);
+            var ev = new NFEntityEmotedEvent(plainAction);
             RaiseLocalEvent(source, ev, true);
         }
         // End Frontier
 
-        SendInVoiceRange(ChatChannel.Emotes, action, wrappedMessage, source, range, author);
+        SendInVoiceRange(ChatChannel.Emotes, plainAction, wrappedMessage, source, range, author);
         if (!hideLog)
             if (name != Name(source))
-                _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Emote from {ToPrettyString(source):user} as {name}: {action}");
+                _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Emote from {ToPrettyString(source):user} as {name}: {plainAction}");
             else
-                _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Emote from {ToPrettyString(source):user}: {action}");
+                _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Emote from {ToPrettyString(source):user}: {plainAction}");
     }
 
     // Palmtree/Floof: subtle chat is proximity-only and must never reach ghosts. Checking the
@@ -655,10 +679,13 @@ public sealed partial class ChatSystem : SharedChatSystem
         var ent = Identity.Entity(source, EntityManager);
         var name = FormattedMessage.EscapeText(nameOverride ?? Name(ent));
 
+        var formatted = ParseChatFormatting(FormattedMessage.RemoveMarkupOrThrow(action));
+        var plainAction = formatted.PlainText;
+
         var wrappedMessage = Loc.GetString("chat-manager-entity-subtle-wrap-message",
             ("entityName", name),
             ("entity", ent),
-            ("message", FormattedMessage.RemoveMarkupOrThrow(action)));
+            ("message", formatted.Markup));
 
         foreach (var (session, data) in GetRecipients(source, SubtleRange, blockedByOcclusion: !SubtleGoesThroughWalls))
         {
@@ -670,17 +697,17 @@ public sealed partial class ChatSystem : SharedChatSystem
                 continue;
 
             var entHideChat = entRange == MessageRangeCheckResult.HideChat;
-            _chatManager.ChatMessageToOne(ChatChannel.Emotes, action, wrappedMessage, source, entHideChat, session.Channel, isSubtle: true);
+            _chatManager.ChatMessageToOne(ChatChannel.Emotes, plainAction, wrappedMessage, source, entHideChat, session.Channel, isSubtle: true);
         }
 
-        _replay.RecordServerMessage(new ChatMessage(ChatChannel.Emotes, action, wrappedMessage, GetNetEntity(source), null, MessageRangeHideChatForReplay(range)));
+        _replay.RecordServerMessage(new ChatMessage(ChatChannel.Emotes, plainAction, wrappedMessage, GetNetEntity(source), null, MessageRangeHideChatForReplay(range)));
 
         if (!hideLog)
         {
             if (name != Name(source))
-                _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Subtle from {ToPrettyString(source):user} as {name}: {action}");
+                _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Subtle from {ToPrettyString(source):user} as {name}: {plainAction}");
             else
-                _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Subtle from {ToPrettyString(source):user}: {action}");
+                _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Subtle from {ToPrettyString(source):user}: {plainAction}");
         }
     }
 
@@ -864,6 +891,17 @@ public sealed partial class ChatSystem : SharedChatSystem
         return !_chatManager.MessageCharacterLimit(player, message);
     }
 
+    /// <summary>
+    ///     Palmtree: parses player-authored IC formatting, respecting the server kill switch.
+    /// </summary>
+    public FormattedChatText ParseChatFormatting(string message)
+    {
+        if (!_configurationManager.GetCVar(CCVars.ChatFormattingEnabled))
+            return FormattedChatText.FromPlain(message);
+
+        return ChatFormatting.Parse(message);
+    }
+
     // ReSharper disable once InconsistentNaming
     private string SanitizeInGameICMessage(EntityUid source, string message, out string? emoteStr, bool capitalize = true, bool punctuate = false, bool capitalizeTheWordI = true)
     {
@@ -922,12 +960,8 @@ public sealed partial class ChatSystem : SharedChatSystem
 
     private string SanitizeMessagePeriod(string message)
     {
-        if (string.IsNullOrEmpty(message))
-            return message;
-        // Adds a period if the last character is a letter.
-        if (char.IsLetter(message[^1]))
-            message += ".";
-        return message;
+        // Palmtree: ignore trailing formatting delimiters when deciding whether to add a period.
+        return ChatFormatting.EnsurePeriod(message);
     }
 
     public static readonly ProtoId<ReplacementAccentPrototype> ChatSanitize_Accent = "chatsanitize";
@@ -993,24 +1027,29 @@ public sealed partial class ChatSystem : SharedChatSystem
     {
     }
 
-    private string ObfuscateMessageReadability(string message, float chance)
+    private List<ChatFormatRun> ObfuscateMessageRuns(IReadOnlyList<ChatFormatRun> runs, float chance)
     {
-        var modifiedMessage = new StringBuilder(message);
+        var obfuscated = new List<ChatFormatRun>(runs.Count);
 
-        for (var i = 0; i < message.Length; i++)
+        foreach (var run in runs)
         {
-            if (char.IsWhiteSpace((modifiedMessage[i])))
-            {
+            if (run.Text.Length == 0)
                 continue;
+
+            var chars = run.Text.ToCharArray();
+            for (var i = 0; i < chars.Length; i++)
+            {
+                if (char.IsWhiteSpace(chars[i]))
+                    continue;
+
+                if (_random.Prob(1 - chance))
+                    chars[i] = '~';
             }
 
-            if (_random.Prob(1 - chance))
-            {
-                modifiedMessage[i] = '~';
-            }
+            obfuscated.Add(new ChatFormatRun(new string(chars), run.Style));
         }
 
-        return modifiedMessage.ToString();
+        return obfuscated;
     }
 
     public string BuildGibberishString(IReadOnlyList<char> charOptions, int length)
@@ -1071,17 +1110,24 @@ public sealed class EntitySpokeEvent : EntityEventArgs
     public readonly string? ObfuscatedMessage; // not null if this was a whisper
 
     /// <summary>
+    ///     Palmtree: <see cref="Message"/> with IC formatting delimiters removed.
+    ///     Consumers that display or repeat speech should use this instead of <see cref="Message"/>.
+    /// </summary>
+    public readonly string PlainMessage;
+
+    /// <summary>
     ///     If the entity was trying to speak into a radio, this was the channel they were trying to access. If a radio
     ///     message gets sent on this channel, this should be set to null to prevent duplicate messages.
     /// </summary>
     public RadioChannelPrototype? Channel;
 
-    public EntitySpokeEvent(EntityUid source, string message, RadioChannelPrototype? channel, string? obfuscatedMessage)
+    public EntitySpokeEvent(EntityUid source, string message, RadioChannelPrototype? channel, string? obfuscatedMessage, string plainMessage)
     {
         Source = source;
         Message = message;
         Channel = channel;
         ObfuscatedMessage = obfuscatedMessage;
+        PlainMessage = plainMessage;
     }
 }
 

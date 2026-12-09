@@ -12,6 +12,8 @@
       collection: MaleSneezes
     Cough:
       collection: MaleCoughs
+    ClearThroat: # Palmtree
+      path: /Audio/_PS/Voice/Emote/ClearThroat/clear_m.ogg
     CatMeow:
       collection: CatMeows
     CatHisses:
@@ -56,6 +58,8 @@
       collection: FemaleSneezes
     Cough:
       collection: FemaleCoughs
+    ClearThroat: # Palmtree
+      path: /Audio/_PS/Voice/Emote/ClearThroat/clear_f.ogg
     CatMeow:
       collection: CatMeows
     CatHisses:

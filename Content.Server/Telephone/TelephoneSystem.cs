@@ -88,7 +88,7 @@ public sealed partial class TelephoneSystem : SharedTelephoneSystem
         if (!_recentChatMessages.Add((args.Source, args.Message, entity)))
             return;
 
-        SendTelephoneMessage(args.Source, args.Message, entity);
+        SendTelephoneMessage(args.Source, args.RawMessage ?? args.Message, entity);
     }
 
     private void OnTelephoneMessageReceived(Entity<TelephoneComponent> entity, ref TelephoneMessageReceivedEvent args)
@@ -339,15 +339,17 @@ public sealed partial class TelephoneSystem : SharedTelephoneSystem
         var name = ev.VoiceName;
         name = FormattedMessage.EscapeText(name);
 
+        // Palmtree: format player-authored IC chat. System messages (escapeMarkup: false) keep their markup.
+        var formatted = escapeMarkup ? _chat.ParseChatFormatting(message) : null;
+        var plainMessage = formatted?.PlainText ?? FormattedMessage.RemoveMarkupPermissive(message);
+
         SpeechVerbPrototype speech;
         if (ev.SpeechVerb != null && _prototype.TryIndex(ev.SpeechVerb, out var evntProto))
             speech = evntProto;
         else
-            speech = _chat.GetSpeechVerb(messageSource, message);
+            speech = _chat.GetSpeechVerb(messageSource, plainMessage);
 
-        var content = escapeMarkup
-            ? FormattedMessage.EscapeText(message)
-            : message;
+        var content = formatted?.Markup ?? message;
 
         var wrappedMessage = Loc.GetString(speech.Bold ? "chat-telephone-message-wrap-bold" : "chat-telephone-message-wrap",
             ("color", Color.White),
@@ -359,7 +361,7 @@ public sealed partial class TelephoneSystem : SharedTelephoneSystem
 
         var chat = new ChatMessage(
             ChatChannel.Local,
-            message,
+            plainMessage,
             wrappedMessage,
             NetEntity.Invalid,
             null);

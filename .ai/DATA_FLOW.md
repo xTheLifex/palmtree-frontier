@@ -61,6 +61,13 @@ Client chat input → `ChatSystem` (server) validates, applies accents/sanitizat
 Emotes use `ChatSystem.Emote`; radio uses headset/radio systems with encryption channels. No
 consent/censor contributors are registered in this repo.
 
+Palmtree IC formatting (`ChatFormatting`, `ic.chat_formatting`): player speech supports `+bold+`
+and `|italic|` with word-boundary matching and backslash escapes. The parser turns text into
+`ChatFormatRun`s, preserves a marker-free `PlainText` for logs/listeners/obfuscation, and emits only
+whitelisted `[bold]`/`[italic]` markup for display. `EntitySpokeEvent.PlainMessage`,
+`ChatMessage.Message`, and `RadioMessageDataHolder.Message` carry plain text; `WrappedMessage`
+carries the markup.
+
 ## Damage/body flow (summary)
 
 `DamageableSystem` applies damage to `DamageableComponent` via damage types/sets; `BodySystem`

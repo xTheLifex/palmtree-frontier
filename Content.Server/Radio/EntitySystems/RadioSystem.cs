@@ -147,15 +147,17 @@ public sealed partial class RadioSystem : EntitySystem
         var name = transformEv.Name; // Frontier: evt.VoiceName<transformEv.Name
         name = FormattedMessage.EscapeText(name);
 
+        // Palmtree: format player-authored IC chat. System messages (escapeMarkup: false) keep their markup.
+        var formatted = escapeMarkup ? _chat.ParseChatFormatting(message) : null;
+        var plainMessage = formatted?.PlainText ?? FormattedMessage.RemoveMarkupPermissive(message);
+
         SpeechVerbPrototype speech;
         if (evt.SpeechVerb != null && _prototype.TryIndex(evt.SpeechVerb, out var evntProto))
             speech = evntProto;
         else
-            speech = _chat.GetSpeechVerb(messageSource, message);
+            speech = _chat.GetSpeechVerb(messageSource, plainMessage);
 
-        var content = escapeMarkup
-            ? FormattedMessage.EscapeText(message)
-            : message;
+        var content = formatted?.Markup ?? message;
 
         // Frontier: append frequency if the channel requests it
         string channelText;
@@ -179,13 +181,14 @@ public sealed partial class RadioSystem : EntitySystem
         // most radios are relayed to chat, so lets parse the chat message beforehand
         var chat = new ChatMessage(
             ChatChannel.Radio,
-            message,
+            plainMessage,
             wrappedMessage,
             NetEntity.Invalid,
             null);
         var chatMsg = new MsgChatMessage { Message = chat };
 
         // Palmtree/Coyote: keep the pieces so Shortband range degradation can rebuild the message.
+        // Palmtree: Message is plain text so degradation never mangles formatting tags.
         var messageData = new RadioMessageDataHolder(
             speech.Bold ? "chat-radio-message-wrap-bold" : "chat-radio-message-wrap",
             channel.Color,
@@ -194,7 +197,7 @@ public sealed partial class RadioSystem : EntitySystem
             verb,
             channelText,
             name,
-            content,
+            plainMessage,
             messageSource,
             channel);
 

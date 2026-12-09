@@ -55,7 +55,7 @@ public sealed class CircuitRadioSystem : EntitySystem
         if (runtime is null || !runtime.Program.IsRunning)
             return;
 
-        runtime.QueueEvent(new CircuitEvent("radio", args.MessageSource, args.Message, args.Channel.ID));
+        runtime.QueueEvent(new CircuitEvent("radio", args.MessageSource, args.ChatMsg.Message.Message, args.Channel.ID));
     }
 
     private void OnSignalReceived(EntityUid uid, CircuitAssemblyComponent component, ref SignalReceivedEvent args)

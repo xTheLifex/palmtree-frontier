@@ -224,7 +224,7 @@ public sealed partial class HandheldRadioSystem : EntitySystem
 
         var channel = _protoMan.Index<RadioChannelPrototype>(component.Channel)!;
         //if (_recentlySent.Add((args.Message, args.Source, channel)))
-        _radio.SendRadioMessage(args.Source, args.Message, channel, uid, frequency: component.Frequency);
+        _radio.SendRadioMessage(args.Source, args.RawMessage ?? args.Message, channel, uid, frequency: component.Frequency);
     }
 
     private void OnAttemptListen(EntityUid uid, HandheldRadioComponent component, ListenAttemptEvent args)

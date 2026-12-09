@@ -47,6 +47,12 @@ public sealed partial class CCVars
         CVarDef.Create("ic.punctuation", true, CVar.SERVER); // Frontier: true
 
     /// <summary>
+    ///     Enables Palmtree's +bold+ and |italic| formatting in IC speech.
+    /// </summary>
+    public static readonly CVarDef<bool> ChatFormattingEnabled =
+        CVarDef.Create("ic.chat_formatting", true, CVar.SERVER);
+
+    /// <summary>
     ///     Enables automatically forcing IC name rules. Uppercases the first letter of the first and last words of the name
     /// </summary>
     public static readonly CVarDef<bool> ICNameCase =

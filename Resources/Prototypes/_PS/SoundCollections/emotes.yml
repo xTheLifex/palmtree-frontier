@@ -1,0 +1,6 @@
+# Palmtree: clear-throat emote sounds ported from SPLURT-tg.
+- type: soundCollection
+  id: ClearThroatSounds
+  files:
+  - /Audio/_PS/Voice/Emote/ClearThroat/clear_m.ogg
+  - /Audio/_PS/Voice/Emote/ClearThroat/clear_f.ogg

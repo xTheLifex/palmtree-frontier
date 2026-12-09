@@ -69,6 +69,14 @@ public sealed partial class EmotePrototype : IPrototype
     [DataField]
     public HashSet<string> ChatTriggers = new();
 
+    /// <summary>
+    ///     Palmtree: use <see cref="ChatMessages"/> instead of the raw chat trigger text when this emote
+    ///     is invoked with a trigger. Useful when the trigger is a shorthand but the displayed emote
+    ///     should be a full sentence (e.g. "*clear" showing "clears their throat.").
+    /// </summary>
+    [DataField]
+    public bool UseChatMessagesForTriggers;
+
     // goob edit - animations
     [DataField]
     public object? Event = null;

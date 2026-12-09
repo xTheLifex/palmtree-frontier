@@ -62,7 +62,7 @@ public sealed partial class VocalComponent : Component
 
     /// <summary>
     /// Palmtree: optional per-sex supplemental sounds, checked before <see cref="SupplementalSounds"/>.
-    /// Used for meme emotes with separate male/female voice lines (the Ace Attorney set).
+    /// Used for emotes with separate male/female voice lines (the Ace Attorney set, clear throat).
     /// Server-only; the client never needs to resolve this set.
     /// </summary>
     [DataField]

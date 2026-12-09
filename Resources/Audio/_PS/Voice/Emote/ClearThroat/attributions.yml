@@ -1,0 +1,4 @@
+- files: ["clear_m.ogg", "clear_f.ogg"]
+  license: "Custom"
+  copyright: "Clear-throat emote sounds ported from S.P.L.U.R.T-tg (modular_skyrat/modules/emotes/sound/emotes/male and female). The source repository does not record a separate audio license or author for these files. Converted to mono OGG and gain-matched to the existing human cough emotes for Palmtree Station."
+  source: "https://github.com/SPLURT-Station/S.P.L.U.R.T-tg/pull/27359"

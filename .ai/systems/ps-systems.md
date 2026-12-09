@@ -363,6 +363,13 @@ feature.
   (`SendEntityEmote`), and `Objection`/`HoldIt`/`TakeThat` use
   `VocalComponent.SexSupplementalSounds` (`SupplementalFunnyMale`/`Female`) for male/female voices.
   `emotelist` dumps all triggerable emotes as `[*emote = "text"]`, three per line.
+- **Clear Throat**: `ClearThroat` (`_PS/Voice/speech_emotes.yml`) ported from SPLURT SS13's
+  `/datum/emote/living/carbon/human/clear_throat`; triggers include `clear`, `clears`, and
+  `clears their throat`. It is a regular `Vocal` emote (cough icon), not a Funny emote, and opts
+  into `UseChatMessagesForTriggers` so `*clear` prints "clears their throat." instead of the raw
+  trigger. Gendered clips live in `_PS/Voice/Emote/ClearThroat/` and are wired into
+  `MaleHuman`/`FemaleHuman`, `SupplementalFunnyMale`/`Female` (non-human species), and the
+  `ClearThroatSounds` collection in `SupplementalFunnyEmotes` (unsexed fallback).
 - **Lawyer voice**: `HumanoidCharacterProfile.LawyerVoice` (DB column `lawyer_voice`, migration
   `AddLawyerVoice`) stores an `emoteSounds` prototype selected from a new "Lawyer Voice" dropdown
   next to the voice bark picker. `LawyerVoiceComponent` defaults to `LawyerVoiceGeneric` and is
