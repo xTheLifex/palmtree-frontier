@@ -140,7 +140,8 @@ def main():
     for suffix, key in [("", "standard"), ("Skintoned", "skintoned")]:
         out += ["- type: genitalOrgan", f"  id: Butt{key.capitalize()}", f"  name: genital-organ-butt-{key}",
                 "  genitalType: Butt", "  sizes:"]
-        for size in range(1, 5):
+        # Palmtree: SPLURT ships 8 butt levels (GenitalButt1..8 -> butt_pair_1..8).
+        for size in range(1, 9):
             mid = f"GenitalButt{suffix}{size}"
             if mid not in ids:
                 continue

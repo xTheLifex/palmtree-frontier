@@ -398,10 +398,29 @@
 #    state: belly_11_udders
 
 # Butts!
-# the actually complicated one
+# SPLURT butt sizes 1-8 (states butt_pair_1..8). Palmtree: all levels are exposed;
+# the old catalog only used states 2-5, which made the growth curve skip the low end.
 
 - type: marking
   id: GenitalButt1
+  bodyPart: Genital
+  markingCategory: Genital
+  hidden: true # Palmtree: render-only organ sprite
+  speciesRestriction: [Vulpkanin, Rodentia, SlimePerson, Human, Harpy, IPC, Arachne, Felinid, Oni, Kitsune]
+  kindAllowance: [BasicHumanlike, BasicFurry, BasicRobot, VoxLike] # Coyote: Allow all markings
+  layering:
+    butt_pair_1_0_FRONT: Genital
+    butt_pair_1_0_MID: Genital
+  colorLinks:
+    butt_pair_1_0_MID: butt_pair_1_0_FRONT
+  sprites:
+  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
+    state: butt_pair_1_0_FRONT
+  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
+    state: butt_pair_1_0_MID
+
+- type: marking
+  id: GenitalButt2
   bodyPart: Genital
   markingCategory: Genital
   hidden: true # Palmtree: render-only organ sprite
@@ -419,7 +438,7 @@
     state: butt_pair_2_0_MID
 
 - type: marking
-  id: GenitalButt2
+  id: GenitalButt3
   bodyPart: Genital
   markingCategory: Genital
   hidden: true # Palmtree: render-only organ sprite
@@ -437,7 +456,7 @@
     state: butt_pair_3_0_MID
 
 - type: marking
-  id: GenitalButt3
+  id: GenitalButt4
   bodyPart: Genital
   markingCategory: Genital
   hidden: true # Palmtree: render-only organ sprite
@@ -455,7 +474,7 @@
     state: butt_pair_4_0_MID
 
 - type: marking
-  id: GenitalButt4
+  id: GenitalButt5
   bodyPart: Genital
   markingCategory: Genital
   hidden: true # Palmtree: render-only organ sprite
@@ -471,61 +490,82 @@
     state: butt_pair_5_0_FRONT
   - sprite: Mobs/Customization/Markings/Genital/butt.rsi
     state: butt_pair_5_0_MID
-#
-#- type: marking
-#  id: GenitalButt5
-#  bodyPart: Genital
-#  markingCategory: Genital
-#  speciesRestriction: [Vulpkanin, Rodentia, SlimePerson, Human, Harpy, IPC, Arachne, Felinid, Oni, Kitsune]
-#  kindAllowance: [BasicHumanlike, BasicFurry, VoxLike]
-#  layering:
-#    butt_pair_6_0_FRONT: Genital
-#    butt_pair_6_0_MID: Genital
-#  colorLinks:
-#    butt_pair_6_0_MID: butt_pair_6_0_FRONT
-#  sprites:
-#  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
-#    state: butt_pair_6_0_FRONT
-#  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
-#    state: butt_pair_6_0_MID
-#
-#- type: marking
-#  id: GenitalButt6
-#  bodyPart: Genital
-#  markingCategory: Genital
-#  speciesRestriction: [Vulpkanin, Rodentia, SlimePerson, Human, Harpy, IPC, Arachne, Felinid, Oni, Kitsune]
-#  kindAllowance: [BasicHumanlike, BasicFurry, VoxLike]
-#  layering:
-#    butt_pair_7_0_FRONT: Genital
-#    butt_pair_7_0_MID: Genital
-#  colorLinks:
-#    butt_pair_7_0_MID: butt_pair_7_0_FRONT
-#  sprites:
-#  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
-#    state: butt_pair_7_0_FRONT
-#  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
-#    state: butt_pair_7_0_MID
-#
-#- type: marking
-#  id: GenitalButt7
-#  bodyPart: Genital
-#  markingCategory: Genital
-#  speciesRestriction: [Vulpkanin, Rodentia, SlimePerson, Human, Harpy, IPC, Arachne, Felinid, Oni, Kitsune]
-#  kindAllowance: [BasicHumanlike, BasicFurry, VoxLike]
-#  layering:
-#    butt_pair_8_0_FRONT: Genital
-#    butt_pair_8_0_MID: Genital
-#  colorLinks:
-#    butt_pair_8_0_MID: butt_pair_8_0_FRONT
-#  sprites:
-#  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
-#    state: butt_pair_8_0_FRONT
-#  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
-#    state: butt_pair_8_0_MID
+
+- type: marking
+  id: GenitalButt6
+  bodyPart: Genital
+  markingCategory: Genital
+  hidden: true # Palmtree: render-only organ sprite
+  speciesRestriction: [Vulpkanin, Rodentia, SlimePerson, Human, Harpy, IPC, Arachne, Felinid, Oni, Kitsune]
+  kindAllowance: [BasicHumanlike, BasicFurry, BasicRobot, VoxLike] # Coyote: Allow all markings
+  layering:
+    butt_pair_6_0_FRONT: Genital
+    butt_pair_6_0_MID: Genital
+  colorLinks:
+    butt_pair_6_0_MID: butt_pair_6_0_FRONT
+  sprites:
+  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
+    state: butt_pair_6_0_FRONT
+  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
+    state: butt_pair_6_0_MID
+
+- type: marking
+  id: GenitalButt7
+  bodyPart: Genital
+  markingCategory: Genital
+  hidden: true # Palmtree: render-only organ sprite
+  speciesRestriction: [Vulpkanin, Rodentia, SlimePerson, Human, Harpy, IPC, Arachne, Felinid, Oni, Kitsune]
+  kindAllowance: [BasicHumanlike, BasicFurry, BasicRobot, VoxLike] # Coyote: Allow all markings
+  layering:
+    butt_pair_7_0_FRONT: Genital
+    butt_pair_7_0_MID: Genital
+  colorLinks:
+    butt_pair_7_0_MID: butt_pair_7_0_FRONT
+  sprites:
+  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
+    state: butt_pair_7_0_FRONT
+  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
+    state: butt_pair_7_0_MID
+
+- type: marking
+  id: GenitalButt8
+  bodyPart: Genital
+  markingCategory: Genital
+  hidden: true # Palmtree: render-only organ sprite
+  speciesRestriction: [Vulpkanin, Rodentia, SlimePerson, Human, Harpy, IPC, Arachne, Felinid, Oni, Kitsune]
+  kindAllowance: [BasicHumanlike, BasicFurry, BasicRobot, VoxLike] # Coyote: Allow all markings
+  layering:
+    butt_pair_8_0_FRONT: Genital
+    butt_pair_8_0_MID: Genital
+  colorLinks:
+    butt_pair_8_0_MID: butt_pair_8_0_FRONT
+  sprites:
+  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
+    state: butt_pair_8_0_FRONT
+  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
+    state: butt_pair_8_0_MID
 
 # butts, but skintoned!
 - type: marking
   id: GenitalButtSkintoned1
+  bodyPart: Genital
+  markingCategory: Genital
+  hidden: true # Palmtree: render-only organ sprite
+  speciesRestriction: [Vulpkanin, Rodentia, SlimePerson, Human, Harpy, IPC, Arachne, Felinid, Oni, Kitsune]
+  kindAllowance: [BasicHumanlike, BasicFurry, BasicRobot, VoxLike] # Coyote: Allow all markings
+  layering:
+    butt_pair_1_s_0_FRONT: Genital
+    butt_pair_1_s_0_MID: Genital
+  colorLinks:
+    butt_pair_1_s_0_MID: butt_pair_1_s_0_FRONT
+  sprites:
+  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
+    state: butt_pair_1_s_0_FRONT
+  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
+    state: butt_pair_1_s_0_MID
+
+- type: marking
+  id: GenitalButtSkintoned2
   bodyPart: Genital
   markingCategory: Genital
   hidden: true # Palmtree: render-only organ sprite
@@ -543,7 +583,7 @@
     state: butt_pair_2_s_0_MID
 
 - type: marking
-  id: GenitalButtSkintoned2
+  id: GenitalButtSkintoned3
   bodyPart: Genital
   markingCategory: Genital
   hidden: true # Palmtree: render-only organ sprite
@@ -561,7 +601,7 @@
     state: butt_pair_3_s_0_MID
 
 - type: marking
-  id: GenitalButtSkintoned3
+  id: GenitalButtSkintoned4
   bodyPart: Genital
   markingCategory: Genital
   hidden: true # Palmtree: render-only organ sprite
@@ -579,7 +619,7 @@
     state: butt_pair_4_s_0_MID
 
 - type: marking
-  id: GenitalButtSkintoned4
+  id: GenitalButtSkintoned5
   bodyPart: Genital
   markingCategory: Genital
   hidden: true # Palmtree: render-only organ sprite
@@ -595,57 +635,58 @@
     state: butt_pair_5_s_0_FRONT
   - sprite: Mobs/Customization/Markings/Genital/butt.rsi
     state: butt_pair_5_s_0_MID
-#
-#- type: marking
-#  id: GenitalButtSkintoned5
-#  bodyPart: Genital
-#  markingCategory: Genital
-#  speciesRestriction: [Vulpkanin, Rodentia, SlimePerson, Human, Harpy, IPC, Arachne, Felinid, Oni, Kitsune]
-#  kindAllowance: [BasicHumanlike, BasicFurry, VoxLike]
-#  layering:
-#    butt_pair_6_s_0_FRONT: Genital
-#    butt_pair_6_s_0_MID: Genital
-#  colorLinks:
-#    butt_pair_6_s_0_MID: butt_pair_6_s_0_FRONT
-#  sprites:
-#  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
-#    state: butt_pair_6_s_0_FRONT
-#  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
-#    state: butt_pair_6_s_0_MID
-#
-#- type: marking
-#  id: GenitalButtSkintoned6
-#  bodyPart: Genital
-#  markingCategory: Genital
-#  speciesRestriction: [Vulpkanin, Rodentia, SlimePerson, Human, Harpy, IPC, Arachne, Felinid, Oni, Kitsune]
-#  kindAllowance: [BasicHumanlike, BasicFurry, VoxLike]
-#  layering:
-#    butt_pair_7_s_0_FRONT: Genital
-#    butt_pair_7_s_0_MID: Genital
-#  colorLinks:
-#    butt_pair_7_s_0_MID: butt_pair_7_s_0_FRONT
-#  sprites:
-#  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
-#    state: butt_pair_7_s_0_FRONT
-#  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
-#    state: butt_pair_7_s_0_MID
-#
-#- type: marking
-#  id: GenitalButtSkintoned7
-#  bodyPart: Genital
-#  markingCategory: Genital
-#  speciesRestriction: [Vulpkanin, Rodentia, SlimePerson, Human, Harpy, IPC, Arachne, Felinid, Oni, Kitsune]
-#  kindAllowance: [BasicHumanlike, BasicFurry, VoxLike]
-#  layering:
-#    butt_pair_8_s_0_FRONT: Genital
-#    butt_pair_8_s_0_MID: Genital
-#  colorLinks:
-#    butt_pair_8_s_0_MID: butt_pair_8_s_0_FRONT
-#  sprites:
-#  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
-#    state: butt_pair_8_s_0_FRONT
-#  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
-#    state: butt_pair_8_s_0_MID
-#
-#
-#
+
+- type: marking
+  id: GenitalButtSkintoned6
+  bodyPart: Genital
+  markingCategory: Genital
+  hidden: true # Palmtree: render-only organ sprite
+  speciesRestriction: [Vulpkanin, Rodentia, SlimePerson, Human, Harpy, IPC, Arachne, Felinid, Oni, Kitsune]
+  kindAllowance: [BasicHumanlike, BasicFurry, BasicRobot, VoxLike] # Coyote: Allow all markings
+  layering:
+    butt_pair_6_s_0_FRONT: Genital
+    butt_pair_6_s_0_MID: Genital
+  colorLinks:
+    butt_pair_6_s_0_MID: butt_pair_6_s_0_FRONT
+  sprites:
+  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
+    state: butt_pair_6_s_0_FRONT
+  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
+    state: butt_pair_6_s_0_MID
+
+- type: marking
+  id: GenitalButtSkintoned7
+  bodyPart: Genital
+  markingCategory: Genital
+  hidden: true # Palmtree: render-only organ sprite
+  speciesRestriction: [Vulpkanin, Rodentia, SlimePerson, Human, Harpy, IPC, Arachne, Felinid, Oni, Kitsune]
+  kindAllowance: [BasicHumanlike, BasicFurry, BasicRobot, VoxLike] # Coyote: Allow all markings
+  layering:
+    butt_pair_7_s_0_FRONT: Genital
+    butt_pair_7_s_0_MID: Genital
+  colorLinks:
+    butt_pair_7_s_0_MID: butt_pair_7_s_0_FRONT
+  sprites:
+  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
+    state: butt_pair_7_s_0_FRONT
+  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
+    state: butt_pair_7_s_0_MID
+
+- type: marking
+  id: GenitalButtSkintoned8
+  bodyPart: Genital
+  markingCategory: Genital
+  hidden: true # Palmtree: render-only organ sprite
+  speciesRestriction: [Vulpkanin, Rodentia, SlimePerson, Human, Harpy, IPC, Arachne, Felinid, Oni, Kitsune]
+  kindAllowance: [BasicHumanlike, BasicFurry, BasicRobot, VoxLike] # Coyote: Allow all markings
+  layering:
+    butt_pair_8_s_0_FRONT: Genital
+    butt_pair_8_s_0_MID: Genital
+  colorLinks:
+    butt_pair_8_s_0_MID: butt_pair_8_s_0_FRONT
+  sprites:
+  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
+    state: butt_pair_8_s_0_FRONT
+  - sprite: Mobs/Customization/Markings/Genital/butt.rsi
+    state: butt_pair_8_s_0_MID
+

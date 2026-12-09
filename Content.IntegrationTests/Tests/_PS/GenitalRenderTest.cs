@@ -200,7 +200,7 @@ public sealed class GenitalRenderTest
                 var spriteSystem = client.System<SpriteSystem>();
 
                 Assert.That(spriteSystem.LayerMapTryGet((mob.Value, sprite),
-                    "GenitalButt1-butt_pair_2_0_FRONT", out var buttLayer, false), Is.True);
+                    "GenitalButt1-butt_pair_1_0_FRONT", out var buttLayer, false), Is.True);
                 Assert.That(spriteSystem.LayerMapTryGet((mob.Value, sprite),
                     "PSGenitalBreasts0-m_breasts_pair_0_FRONT_primary", out var breastLayer, false), Is.True);
                 Assert.That(spriteSystem.LayerMapTryGet((mob.Value, sprite),
@@ -356,7 +356,7 @@ public sealed class GenitalRenderTest
                     "GenitalVaginaHuman-vagina_human_1_0_FRONT", out var vaginaLayer, false), Is.True,
                     "the vagina marking must render");
                 Assert.That(spriteSystem.LayerMapTryGet((attached.Value, sprite),
-                    "GenitalButt1-butt_pair_2_0_FRONT", out var buttLayer, false), Is.True,
+                    "GenitalButt1-butt_pair_1_0_FRONT", out var buttLayer, false), Is.True,
                     "the butt marking must render");
                 Assert.That(spriteSystem.LayerMapTryGet((attached.Value, sprite),
                     "Genital-Balls-Single1-testicles_single_1_0_FRONT", out var ballsLayer, false), Is.True,
@@ -408,7 +408,7 @@ public sealed class GenitalRenderTest
                 Assert.That(spriteSystem.LayerMapTryGet((attached.Value, sprite),
                     "GenitalBellyTummy1-belly_1_tummy", out var eastBelly, false), Is.True);
                 Assert.That(spriteSystem.LayerMapTryGet((attached.Value, sprite),
-                    "GenitalButt1-butt_pair_2_0_FRONT", out var eastButt, false), Is.True);
+                    "GenitalButt1-butt_pair_1_0_FRONT", out var eastButt, false), Is.True);
                 Assert.That(spriteSystem.LayerMapTryGet((attached.Value, sprite),
                     "PSGenitalBreasts0-m_breasts_pair_0_FRONT_primary", out var eastBreast, false), Is.True);
                 Assert.That(spriteSystem.LayerMapTryGet((attached.Value, sprite),
@@ -443,7 +443,7 @@ public sealed class GenitalRenderTest
                 Assert.That(spriteSystem.LayerMapTryGet((attached.Value, sprite),
                     "GenitalBellyTummy1-belly_1_tummy", out var westBelly, false), Is.True);
                 Assert.That(spriteSystem.LayerMapTryGet((attached.Value, sprite),
-                    "GenitalButt1-butt_pair_2_0_FRONT", out var westButt, false), Is.True);
+                    "GenitalButt1-butt_pair_1_0_FRONT", out var westButt, false), Is.True);
                 Assert.That(spriteSystem.LayerMapTryGet((attached.Value, sprite),
                     "PSGenitalBreasts0-m_breasts_pair_0_FRONT_primary", out var westBreast, false), Is.True);
                 Assert.That(spriteSystem.LayerMapTryGet((attached.Value, sprite),
@@ -918,7 +918,7 @@ public sealed class GenitalRenderTest
 
                 Assert.That(spriteSystem.LayerMapTryGet(
                     (mob.Value, sprite),
-                    "GenitalButt1-butt_pair_2_0_FRONT",
+                    "GenitalButt1-butt_pair_1_0_FRONT",
                     out var buttLayer,
                     false), Is.True, "the butt layer must exist in the side view");
                 Assert.That(spriteSystem.LayerMapTryGet(
@@ -951,7 +951,7 @@ public sealed class GenitalRenderTest
 
                 Assert.That(spriteSystem.LayerMapTryGet(
                     (mob.Value, sprite),
-                    "GenitalButt1-butt_pair_2_0_FRONT",
+                    "GenitalButt1-butt_pair_1_0_FRONT",
                     out var southButtLayer,
                     false), Is.True);
                 Assert.That(spriteSystem.LayerMapTryGet(

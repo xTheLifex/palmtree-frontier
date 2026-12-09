@@ -57,7 +57,10 @@ instead, where a size has an aroused (`*Alt`) sprite, that marking becomes the `
 generated from existing marking ids by `Tools/gen_genital_organ_catalog.py`, e.g. `PenisHuman`
 sizes 1-5 map to `Genital-Penis-Human-N-0` / `-N-1`, `BreastsCoyote` maps to
 `GenitalBreastsRoundA..Impossible` (with `GenitalBreastsRoundSkintoned*` variants for the skin
-tone toggle), `BreastsSplurt` to `PSGenitalBreasts0..17`.
+tone toggle), `BreastsSplurt` to `PSGenitalBreasts0..17`. Butt uses all eight SPLURT levels:
+`ButtStandard`/`ButtSkintoned` map sizes 1-8 to `GenitalButt1..8` / `GenitalButtSkintoned1..8`,
+whose render states are `butt_pair_1..8` (the old catalog exposed only states 2-5, so sizes
+started larger and ran out sooner).
 
 The organ entity (`OrganGenital*`) carries `Organ` + `GenitalOrganComponent` and is inserted into a
 custom slot on the torso (`genital_penis`, `genital_vagina`, ...). `GenitalOrganSystem` creates the

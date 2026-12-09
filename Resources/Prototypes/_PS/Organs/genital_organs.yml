@@ -466,6 +466,14 @@
       flaccid: GenitalButt3
     - name: genital-size-4
       flaccid: GenitalButt4
+    - name: genital-size-5
+      flaccid: GenitalButt5
+    - name: genital-size-6
+      flaccid: GenitalButt6
+    - name: genital-size-7
+      flaccid: GenitalButt7
+    - name: genital-size-8
+      flaccid: GenitalButt8
 
 - type: genitalOrgan
   id: ButtSkintoned
@@ -480,6 +488,14 @@
       flaccid: GenitalButtSkintoned3
     - name: genital-size-4
       flaccid: GenitalButtSkintoned4
+    - name: genital-size-5
+      flaccid: GenitalButtSkintoned5
+    - name: genital-size-6
+      flaccid: GenitalButtSkintoned6
+    - name: genital-size-7
+      flaccid: GenitalButtSkintoned7
+    - name: genital-size-8
+      flaccid: GenitalButtSkintoned8
 
 # endregion
 
