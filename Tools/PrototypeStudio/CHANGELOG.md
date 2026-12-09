@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Added the Marking Editor: category/species filtering, layered species preview, rotation,
+  character YAML reference import, marking YAML/authoring, full marking cloning, and a transparent
+  pixel editor.
+- Added the Character Preview tab for clothing, backpacks, guns and item in-hand sprites.
+- Added a Markings category to the main library with clone and "Open in Marking Editor" actions.
+- Added a **Managed only** filter to the main prototype and marking library.
+- Added the **Paperwork Editor**: paper template discovery and grouping, live rendered preview,
+  `Paper.content` editing with block-scalar preservation, and managed `_PS` paper cloning.
+- Unmanaged markings are read-only unless Advanced user mode is enabled; cloned markings are marked
+  as managed.
+- Added managed-only **Delete** actions for prototypes and markings. Deletion is confirmed, backed up,
+  removes only the managed YAML block, and cleans up files whose only content was that block.
+
+
 - UI polish: themed dark shell, brand header, category counts, selected-item cards,
   rounded panels, tab styling, crisp pixel previews, wrapped action buttons, and a headless
   Skia render test.

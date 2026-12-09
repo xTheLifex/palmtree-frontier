@@ -1,0 +1,190 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PrototypeStudio.App.PaperworkEditorWindow"
+        Title="Paperwork Editor — Prototype Studio"
+        Width="1500"
+        Height="950"
+        MinWidth="1200"
+        MinHeight="760"
+        WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border Grid.Row="0" Background="#11141C" BorderBrush="{DynamicResource AppBorderBrush}"
+            BorderThickness="0,0,0,1" Padding="20,12">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Border Width="38" Height="38" CornerRadius="10" Background="{DynamicResource AppAccentSoftBrush}"
+                  BorderBrush="#2F5A7D" BorderThickness="1">
+            <TextBlock Text="P" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AppAccentBrush}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel VerticalAlignment="Center" Spacing="1">
+            <TextBlock Text="Paperwork Editor" FontSize="17" FontWeight="Bold" />
+            <TextBlock Text="Prototype Studio · templates and live paper preview" Classes="muted" FontSize="11" />
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <Button Content="Refresh paperwork" Classes="ghost" Command="{Binding ReloadPapersCommand}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" ColumnDefinitions="360,470,*">
+      <Border Grid.Column="0" Background="#10131A" BorderBrush="{DynamicResource AppBorderBrush}"
+              BorderThickness="0,0,1,0" Padding="14,16">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Spacing="8">
+            <StackPanel Spacing="2" Margin="4,0,4,4">
+              <TextBlock Text="PAPERWORK" Classes="kicker" />
+              <TextBlock Text="Templates &amp; documents" Classes="muted" FontSize="11" />
+            </StackPanel>
+            <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                     Watermark="Search id, name, group, content..." />
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <CheckBox Content="Templates only" IsChecked="{Binding TemplatesOnly}" FontSize="11" />
+              <CheckBox Content="Managed only" IsChecked="{Binding ManagedOnly}" FontSize="11" />
+            </StackPanel>
+            <TextBlock Text="{Binding PaperCountSummary}" Classes="muted" FontSize="10" />
+          </StackPanel>
+
+          <Grid Margin="0,10,0,0">
+            <ListBox ItemsSource="{Binding FilteredPapers}" SelectedItem="{Binding SelectedPaper}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Border Margin="4,3" Padding="11,9" Background="Transparent">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                      <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="12"
+                                 TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                      <Border Grid.Column="1" Classes="badge" Padding="6,2" VerticalAlignment="Top">
+                        <TextBlock Text="{Binding Group}" Classes="badgeText" />
+                      </Border>
+                      <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Id}" Classes="mono muted"
+                                 FontSize="10" Margin="0,2,0,0" />
+                      <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="6"
+                                  Margin="0,4,0,0">
+                        <Border Classes="badge managed" IsVisible="{Binding IsManaged}" Padding="6,2">
+                          <TextBlock Text="managed" FontSize="9" Foreground="{DynamicResource AppSuccessBrush}" />
+                        </Border>
+                        <TextBlock Text="{Binding Details}" Classes="muted" FontSize="10"
+                                   TextTrimming="CharacterEllipsis" MaxWidth="260" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Text="No paper prototypes match this filter."
+                       Classes="muted" FontSize="12"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       IsVisible="{Binding HasNoPapers}" />
+          </Grid>
+        </DockPanel>
+      </Border>
+
+      <Border Grid.Column="1" Background="{DynamicResource AppSurfaceBrush}"
+              BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,0,1,0" Padding="18,16">
+        <ScrollViewer>
+          <StackPanel Spacing="14">
+            <StackPanel Spacing="4">
+              <TextBlock Text="SELECTED PAPER" Classes="kicker" />
+              <TextBlock Text="{Binding PaperName}" Classes="h1" TextWrapping="Wrap" />
+              <WrapPanel>
+                <Border Classes="badge" Margin="0,0,8,0">
+                  <TextBlock Text="{Binding PaperGroup}" Classes="badgeText" />
+                </Border>
+                <Border Classes="badge" Margin="0,0,8,0" Background="#1B2230">
+                  <TextBlock Text="{Binding PaperId}" Classes="mono muted" FontSize="10" />
+                </Border>
+                <Border Classes="badge managed" Margin="0,0,8,0" IsVisible="{Binding PaperIsManaged}">
+                  <TextBlock Text="managed" FontSize="10" Foreground="{DynamicResource AppSuccessBrush}" />
+                </Border>
+                <TextBlock Text="{Binding PaperFile}" Classes="muted" FontSize="10"
+                           VerticalAlignment="Center" />
+              </WrapPanel>
+              <TextBlock Text="{Binding PaperDetails}" Classes="muted" FontSize="10" />
+              <TextBlock Text="{Binding PaperManagedLabel}" Classes="success" FontSize="10"
+                         TextWrapping="Wrap" IsVisible="{Binding PaperIsManaged}" />
+            </StackPanel>
+
+            <Border Classes="lockBanner" IsVisible="{Binding ShowEditLock}">
+              <StackPanel Spacing="2">
+                <TextBlock Text="READ-ONLY PAPER" Classes="kicker"
+                           Foreground="{DynamicResource AppWarningBrush}" />
+                <TextBlock Text="{Binding EditLockMessage}" Classes="warning" FontSize="10" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="Paper content" Classes="h2" />
+                  <TextBlock Grid.Column="1" Text="{Binding ContentSummary}" Classes="muted" FontSize="10"
+                             VerticalAlignment="Center" />
+                </Grid>
+                <TextBlock Text="Edit the paper markup directly. [bold], [italic], [head=2], [color], [bullet], [form], [signature] and [check] are rendered in the preview."
+                           Classes="muted" FontSize="10" TextWrapping="Wrap" />
+                <TextBox Text="{Binding ContentText, UpdateSourceTrigger=PropertyChanged}"
+                         IsReadOnly="{Binding IsContentReadOnly}"
+                         AcceptsReturn="True" TextWrapping="Wrap" FontFamily="monospace" FontSize="11"
+                         MinHeight="300" MaxHeight="470" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Content="Save content" Classes="primary"
+                          IsEnabled="{Binding CanEditSelected}" Command="{Binding SaveContentCommand}" />
+                  <Button Content="Reload" Classes="ghost" Command="{Binding ReloadSelectedCommand}" />
+                  <Button Content="Open folder" Classes="ghost" Command="{Binding OpenSourceFolderCommand}" />
+                </StackPanel>
+                <TextBlock Text="{Binding SaveStatus}" Classes="success" FontSize="10" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+              <StackPanel Spacing="8">
+                <TextBlock Text="Clone as managed paper" Classes="h2" />
+                <TextBlock Text="Creates a managed copy under _PS. It inherits the selected template's visuals and overrides only its content."
+                           Classes="muted" FontSize="10" TextWrapping="Wrap" />
+                <Grid ColumnDefinitions="92,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+                  <TextBlock Text="New ID" Classes="muted" FontSize="10" VerticalAlignment="Center" />
+                  <TextBox Grid.Column="1" Text="{Binding CloneId, UpdateSourceTrigger=PropertyChanged}" />
+                  <TextBlock Grid.Row="1" Text="Name" Classes="muted" FontSize="10" VerticalAlignment="Center" />
+                  <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding CloneName, UpdateSourceTrigger=PropertyChanged}" />
+                  <TextBlock Grid.Row="2" Text="File" Classes="muted" FontSize="10" VerticalAlignment="Center" />
+                  <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding CloneDestination, UpdateSourceTrigger=PropertyChanged}" />
+                </Grid>
+                <Button Content="Clone as managed paper" Classes="primary"
+                        IsEnabled="{Binding CanCloneSelected}" Command="{Binding ClonePaperCommand}" />
+                <TextBlock Text="{Binding CloneStatus}" Classes="success" FontSize="10" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+      <Border Grid.Column="2" Background="#0C0F15" Padding="18,16">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Spacing="2">
+            <TextBlock Text="PAPER PREVIEW" Classes="kicker" />
+            <TextBlock Text="{Binding PreviewStatus}" Classes="muted" FontSize="10" />
+          </StackPanel>
+          <ScrollViewer Margin="0,10,0,0" HorizontalScrollBarVisibility="Auto"
+                        VerticalScrollBarVisibility="Auto">
+            <ContentControl Content="{Binding PreviewControl}" HorizontalAlignment="Center"
+                            VerticalAlignment="Top" Margin="12" />
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+
+    <Border Grid.Row="2" Background="#0B0D12" BorderBrush="{DynamicResource AppBorderBrush}"
+            BorderThickness="0,1,0,0" Padding="18,8">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Border Classes="statusDot" Margin="0,0,8,0" />
+        <TextBlock Grid.Column="1" Text="{Binding StatusText}" Classes="muted" FontSize="11"
+                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12">
+          <TextBlock Text="{Binding BusyLabel}" Classes="muted" FontSize="10" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding PaperCountSummary}" Classes="muted" FontSize="10" VerticalAlignment="Center" />
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

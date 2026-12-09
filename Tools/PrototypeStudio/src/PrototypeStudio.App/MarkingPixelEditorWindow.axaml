@@ -1,0 +1,84 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:PrototypeStudio.App.Controls"
+        x:Class="PrototypeStudio.App.MarkingPixelEditorWindow"
+        Title="{Binding Title}"
+        Width="900"
+        Height="780"
+        MinWidth="720"
+        MinHeight="600"
+        WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border Grid.Row="0" Background="#11141C" BorderBrush="{DynamicResource AppBorderBrush}"
+            BorderThickness="0,0,0,1" Padding="20,12">
+      <StackPanel Spacing="3">
+        <TextBlock Text="Marking Pixel Editor" FontSize="17" FontWeight="Bold" />
+        <TextBlock Text="{Binding Title}" Classes="muted" FontSize="11" />
+        <TextBlock Text="{Binding RsiPath}" Classes="mono muted" FontSize="9" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+
+    <Grid Grid.Row="1" ColumnDefinitions="260,*" Margin="16">
+      <StackPanel Grid.Column="0" Spacing="12" Margin="0,0,16,0">
+        <Border Classes="card">
+          <StackPanel Spacing="9">
+            <TextBlock Text="Frame" Classes="h2" />
+            <TextBlock Text="Each direction is edited separately. Saving writes this frame back into the RSI PNG sheet."
+                       Classes="muted" FontSize="10" TextWrapping="Wrap" />
+            <ComboBox ItemsSource="{Binding Frames}" SelectedItem="{Binding SelectedFrame}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Display}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+          <StackPanel Spacing="9">
+            <TextBlock Text="Brush" Classes="h2" />
+            <Grid ColumnDefinitions="80,*" RowDefinitions="Auto,Auto" RowSpacing="6">
+              <TextBlock Text="Color" Classes="muted" VerticalAlignment="Center" />
+              <TextBox Grid.Column="1" Text="{Binding SelectedColor, UpdateSourceTrigger=PropertyChanged}"
+                       Watermark="#RRGGBBAA" />
+              <CheckBox Grid.Row="1" Grid.ColumnSpan="2" Content="Eraser (right-click also erases)"
+                        IsChecked="{Binding Erase}" />
+            </Grid>
+            <TextBlock Text="Transparency is preserved. Use #RRGGBBAA with an alpha value below FF for soft pixels."
+                       Classes="muted" FontSize="10" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Content="Undo" Classes="ghost small" Command="{Binding UndoCommand}" />
+          <Button Content="Save PNG" Classes="primary small" Command="{Binding SaveCommand}" />
+          <Button Content="Reload" Classes="ghost small" Command="{Binding ReloadCommand}" />
+        </StackPanel>
+        <TextBlock Text="{Binding Status}" Classes="muted" FontSize="10" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <Border Grid.Column="1" Background="#0A0C11" BorderBrush="{DynamicResource AppBorderBrush}"
+              BorderThickness="1" CornerRadius="10">
+        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+          <controls:PixelCanvas x:Name="PixelSurface"
+                                Bitmap="{Binding Preview}"
+                                Scale="{Binding CanvasScale}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Margin="24" />
+        </ScrollViewer>
+      </Border>
+    </Grid>
+
+    <Border Grid.Row="2" Background="#0B0D12" BorderBrush="{DynamicResource AppBorderBrush}"
+            BorderThickness="0,1,0,0" Padding="18,8">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Border Classes="statusDot" Margin="0,0,8,0" />
+        <TextBlock Grid.Column="1" Text="{Binding Status}" Classes="muted" FontSize="11" />
+        <TextBlock Grid.Column="2" Text="{Binding PngPath}" Classes="mono muted" FontSize="9"
+                   TextTrimming="CharacterEllipsis" MaxWidth="420" />
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

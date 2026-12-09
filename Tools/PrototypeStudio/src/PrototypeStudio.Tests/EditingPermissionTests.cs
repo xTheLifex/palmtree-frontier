@@ -52,6 +52,7 @@ public sealed class EditingPermissionTests
             await viewModel.SelectionTask;
 
             Assert.False(viewModel.CanEditSelected);
+            Assert.False(viewModel.CanDeleteSelected);
             Assert.True(viewModel.IsSelectedReadOnly);
             Assert.True(viewModel.ShowEditLock);
             Assert.Contains("Advanced user mode", viewModel.EditLockMessage);
@@ -64,6 +65,7 @@ public sealed class EditingPermissionTests
             await viewModel.SelectionTask;
 
             Assert.True(viewModel.CanEditSelected);
+            Assert.True(viewModel.CanDeleteSelected);
             Assert.False(viewModel.IsSelectedReadOnly);
             Assert.False(viewModel.ShowEditLock);
             Assert.True(viewModel.SaveOverviewCommand.CanExecute(null));
@@ -75,6 +77,7 @@ public sealed class EditingPermissionTests
             viewModel.SaveSettingsCommand.Execute(null);
 
             Assert.True(viewModel.CanEditSelected);
+            Assert.False(viewModel.CanDeleteSelected);
             Assert.False(viewModel.IsSelectedReadOnly);
             Assert.False(viewModel.ShowEditLock);
             Assert.True(viewModel.SaveOverviewCommand.CanExecute(null));

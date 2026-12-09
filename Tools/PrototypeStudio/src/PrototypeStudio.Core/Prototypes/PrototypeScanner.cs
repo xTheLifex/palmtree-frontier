@@ -26,6 +26,10 @@ public static class PrototypeScanner
     {
         var stopwatch = Stopwatch.StartNew();
         var records = new List<PrototypeRecord>();
+        var markings = new List<MarkingRecord>();
+        var species = new List<SpeciesRecord>();
+        var speciesBaseSprites = new List<SpeciesBaseSpritesRecord>();
+        var humanoidBaseSprites = new List<HumanoidBaseSpriteRecord>();
         var warnings = new List<string>();
         var files = Directory.EnumerateFiles(workspace.PrototypesPath, "*.yml", SearchOption.AllDirectories)
             .Concat(Directory.EnumerateFiles(workspace.PrototypesPath, "*.yaml", SearchOption.AllDirectories))
@@ -54,7 +58,7 @@ public static class PrototypeScanner
                     var root = document.RootNode;
                     if (root is YamlMappingNode single)
                     {
-                        AddEntity(single, documentIndex, 0);
+                        AddMapping(single, documentIndex, 0);
                         continue;
                     }
 
@@ -64,15 +68,132 @@ public static class PrototypeScanner
                     for (var entityIndex = 0; entityIndex < sequence.Children.Count; entityIndex++)
                     {
                         if (sequence.Children[entityIndex] is YamlMappingNode mapping)
-                            AddEntity(mapping, documentIndex, entityIndex);
+                            AddMapping(mapping, documentIndex, entityIndex);
                     }
+                }
+
+                void AddMapping(YamlMappingNode mapping, int documentIndex, int entityIndex)
+                {
+                    var type = GetScalar(mapping, "type");
+                    switch (type)
+                    {
+                        case "entity":
+                            AddEntity(mapping, documentIndex, entityIndex);
+                            break;
+                        case "marking":
+                            AddMarking(mapping, documentIndex, entityIndex);
+                            break;
+                        case "species":
+                            AddSpecies(mapping);
+                            break;
+                        case "speciesBaseSprites":
+                            AddSpeciesBaseSprites(mapping);
+                            break;
+                        case "humanoidBaseSprite":
+                            AddHumanoidBaseSprite(mapping);
+                            break;
+                    }
+                }
+
+                void AddMarking(YamlMappingNode mapping, int documentIndex, int entityIndex)
+                {
+                    var id = GetScalar(mapping, "id");
+                    if (string.IsNullOrWhiteSpace(id))
+                    {
+                        warnings.Add($"{relativePath}:{(int)mapping.Start.Line}: marking without an id");
+                        return;
+                    }
+
+                    var management = FindManagement(lines, (int)mapping.Start.Line);
+                    markings.Add(new MarkingRecord
+                    {
+                        Id = id,
+                        BodyPart = GetScalar(mapping, "bodyPart") ?? string.Empty,
+                        Category = GetScalar(mapping, "markingCategory") ?? string.Empty,
+                        SpeciesRestrictions = GetStringList(mapping, "speciesRestriction"),
+                        KindAllowance = GetStringList(mapping, "kindAllowance"),
+                        Sprites = GetSprites(mapping, "sprites"),
+                        Layering = GetStringMap(mapping, "layering"),
+                        ColorLinks = GetStringMap(mapping, "colorLinks"),
+                        AltSprites = GetStringMap(mapping, "altSprites"),
+                        BaseLayerSprite = GetSprite(mapping, "baseLayerSprite"),
+                        Hidden = GetBool(mapping, "hidden"),
+                        IsManaged = management.Managed,
+                        ManagedSource = management.Source,
+                        Shader = GetScalar(mapping, "shader"),
+                        FilePath = file,
+                        RelativePath = relativePath,
+                        DocumentIndex = documentIndex,
+                        EntityIndex = entityIndex,
+                        Line = (int)mapping.Start.Line,
+                    });
+                }
+
+                void AddSpecies(YamlMappingNode mapping)
+                {
+                    var id = GetScalar(mapping, "id");
+                    if (string.IsNullOrWhiteSpace(id))
+                    {
+                        warnings.Add($"{relativePath}:{(int)mapping.Start.Line}: species without an id");
+                        return;
+                    }
+
+                    species.Add(new SpeciesRecord
+                    {
+                        Id = id,
+                        Name = GetScalar(mapping, "name"),
+                        SpriteSet = GetScalar(mapping, "sprites"),
+                        Kind = GetStringList(mapping, "kind"),
+                        MarkingPoints = GetScalar(mapping, "markingLimits"),
+                        Prototype = GetScalar(mapping, "prototype"),
+                        DollPrototype = GetScalar(mapping, "dollPrototype"),
+                        DefaultSkinTone = GetScalar(mapping, "defaultSkinTone"),
+                        SkinColoration = GetScalar(mapping, "skinColoration"),
+                        DefaultLegStyle = GetScalar(mapping, "defaultLegStyle"),
+                        FilePath = file,
+                        RelativePath = relativePath,
+                        Line = (int)mapping.Start.Line,
+                    });
+                }
+
+                void AddSpeciesBaseSprites(YamlMappingNode mapping)
+                {
+                    var id = GetScalar(mapping, "id");
+                    if (string.IsNullOrWhiteSpace(id))
+                        return;
+
+                    speciesBaseSprites.Add(new SpeciesBaseSpritesRecord
+                    {
+                        Id = id,
+                        Sprites = GetStringMap(mapping, "sprites"),
+                        FilePath = file,
+                        RelativePath = relativePath,
+                        Line = (int)mapping.Start.Line,
+                    });
+                }
+
+                void AddHumanoidBaseSprite(YamlMappingNode mapping)
+                {
+                    var id = GetScalar(mapping, "id");
+                    if (string.IsNullOrWhiteSpace(id))
+                        return;
+
+                    humanoidBaseSprites.Add(new HumanoidBaseSpriteRecord
+                    {
+                        Id = id,
+                        BaseSprite = GetSprite(mapping, "baseSprite"),
+                        MatchSkin = GetBool(mapping, "matchSkin", defaultValue: true),
+                        AllowsMarkings = GetBool(mapping, "allowsMarkings", defaultValue: true),
+                        LayerAlpha = GetFloat(mapping, "layerAlpha", 1f),
+                        AltSprites = GetStringMap(mapping, "altSprites"),
+                        FilePath = file,
+                        RelativePath = relativePath,
+                        Line = (int)mapping.Start.Line,
+                    });
                 }
 
                 void AddEntity(YamlMappingNode mapping, int documentIndex, int entityIndex)
                 {
-                    if (!string.Equals(GetScalar(mapping, "type"), "entity", StringComparison.Ordinal))
-                        return;
-
                     var id = GetScalar(mapping, "id");
                     if (string.IsNullOrWhiteSpace(id))
                     {
@@ -127,6 +248,11 @@ public static class PrototypeScanner
             if (!byId.ContainsKey(record.Id))
                 byId[record.Id] = record;
         }
+
+        var markingsById = BuildFirstById(markings, marking => marking.Id);
+        var speciesById = BuildFirstById(species, record => record.Id);
+        var speciesBaseSpritesById = BuildFirstById(speciesBaseSprites, record => record.Id);
+        var humanoidBaseSpritesById = BuildFirstById(humanoidBaseSprites, record => record.Id);
 
         // Categories must include inherited components: many guns/melee items only
         // declare Sprite/Item directly and inherit the actual behaviour.
@@ -197,7 +323,8 @@ public static class PrototypeScanner
         }
 
         stopwatch.Stop();
-        progress?.Report($"Loaded {records.Count} entity prototypes from {files.Count} files.");
+        progress?.Report(
+            $"Loaded {records.Count} entity prototypes, {markings.Count} markings and {species.Count} species from {files.Count} files.");
         return new PrototypeScanResult
         {
             Records = records,
@@ -205,6 +332,12 @@ public static class PrototypeScanner
             Duplicates = duplicates,
             Warnings = warnings,
             Elapsed = stopwatch.Elapsed,
+            Markings = markings,
+            MarkingsById = markingsById,
+            Species = species,
+            SpeciesById = speciesById,
+            SpeciesBaseSprites = speciesBaseSpritesById,
+            HumanoidBaseSprites = humanoidBaseSpritesById,
         };
     }
 
@@ -242,6 +375,122 @@ public static class PrototypeScanner
                 continue;
 
             result[type] = child;
+        }
+
+        return result;
+    }
+
+    private static List<string> GetStringList(YamlMappingNode mapping, string key)
+    {
+        if (!TryGetChild(mapping, key, out var node))
+            return new List<string>();
+
+        if (node is YamlScalarNode scalar)
+            return string.IsNullOrWhiteSpace(scalar.Value)
+                ? new List<string>()
+                : new List<string> { scalar.Value };
+
+        if (node is not YamlSequenceNode sequence)
+            return new List<string>();
+
+        return sequence.Children
+            .OfType<YamlScalarNode>()
+            .Select(child => child.Value)
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .Select(value => value!)
+            .ToList();
+    }
+
+    private static Dictionary<string, string> GetStringMap(YamlMappingNode mapping, string key)
+    {
+        var result = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (!TryGetChild(mapping, key, out var node) || node is not YamlMappingNode values)
+            return result;
+
+        foreach (var (keyNode, valueNode) in values.Children)
+        {
+            if (keyNode is YamlScalarNode keyScalar &&
+                valueNode is YamlScalarNode valueScalar &&
+                !string.IsNullOrWhiteSpace(keyScalar.Value) &&
+                !string.IsNullOrWhiteSpace(valueScalar.Value))
+            {
+                result[keyScalar.Value] = valueScalar.Value;
+            }
+        }
+
+        return result;
+    }
+
+    private static List<MarkingSpriteRecord> GetSprites(YamlMappingNode mapping, string key)
+    {
+        if (!TryGetChild(mapping, key, out var node) || node is not YamlSequenceNode sequence)
+            return new List<MarkingSpriteRecord>();
+
+        var result = new List<MarkingSpriteRecord>();
+        foreach (var child in sequence.Children)
+        {
+            var sprite = ParseSpriteNode(child);
+            if (sprite != null)
+                result.Add(sprite);
+        }
+
+        return result;
+    }
+
+    private static MarkingSpriteRecord? GetSprite(YamlMappingNode mapping, string key)
+    {
+        return TryGetChild(mapping, key, out var node) ? ParseSpriteNode(node) : null;
+    }
+
+    private static MarkingSpriteRecord? ParseSpriteNode(YamlNode node)
+    {
+        if (node is YamlScalarNode scalar)
+        {
+            return string.IsNullOrWhiteSpace(scalar.Value)
+                ? null
+                : new MarkingSpriteRecord { RsiPath = scalar.Value, State = "icon" };
+        }
+
+        if (node is not YamlMappingNode mapping)
+            return null;
+
+        var rsi = GetScalar(mapping, "sprite");
+        var state = GetScalar(mapping, "state");
+        if (string.IsNullOrWhiteSpace(rsi))
+            return null;
+
+        return new MarkingSpriteRecord
+        {
+            RsiPath = rsi,
+            State = string.IsNullOrWhiteSpace(state) ? "icon" : state,
+        };
+    }
+
+    private static bool GetBool(YamlMappingNode mapping, string key, bool defaultValue = false)
+    {
+        var value = GetScalar(mapping, key);
+        if (string.IsNullOrWhiteSpace(value))
+            return defaultValue;
+
+        return string.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static float GetFloat(YamlMappingNode mapping, string key, float defaultValue)
+    {
+        var value = GetScalar(mapping, key);
+        return float.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var parsed)
+            ? parsed
+            : defaultValue;
+    }
+
+    private static IReadOnlyDictionary<string, T> BuildFirstById<T>(IEnumerable<T> records, Func<T, string> getId)
+    {
+        var result = new Dictionary<string, T>(StringComparer.Ordinal);
+        foreach (var record in records)
+        {
+            var id = getId(record);
+            if (!result.ContainsKey(id))
+                result[id] = record;
         }
 
         return result;

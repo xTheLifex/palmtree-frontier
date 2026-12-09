@@ -139,6 +139,15 @@
       <Setter Property="Background" Value="{DynamicResource AppSurfaceRaisedBrush}" />
       <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
     </Style>
+    <Style Selector="Button.danger">
+      <Setter Property="Background" Value="#3A2025" />
+      <Setter Property="BorderBrush" Value="#7A303A" />
+      <Setter Property="Foreground" Value="#FF9A9A" />
+    </Style>
+    <Style Selector="Button.danger:pointerover">
+      <Setter Property="Background" Value="#4A2830" />
+      <Setter Property="BorderBrush" Value="#A84A58" />
+    </Style>
     <Style Selector="Button.small">
       <Setter Property="Padding" Value="9,4" />
       <Setter Property="MinHeight" Value="28" />

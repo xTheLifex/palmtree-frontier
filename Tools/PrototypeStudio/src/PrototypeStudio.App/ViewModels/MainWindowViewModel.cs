@@ -21,6 +21,16 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     private IReadOnlyList<PrototypeRecord> _filteredPrototypes = Array.Empty<PrototypeRecord>();
     private IReadOnlyList<AssetReferenceViewModel> _assets = Array.Empty<AssetReferenceViewModel>();
     private IReadOnlyList<ComponentFieldViewModel> _quickFields = Array.Empty<ComponentFieldViewModel>();
+    private IReadOnlyList<MarkingRecord> _filteredMarkings = Array.Empty<MarkingRecord>();
+    private MarkingRecord? _selectedMarking;
+    private string _markingId = string.Empty;
+    private string _markingCategory = string.Empty;
+    private string _markingBodyPart = string.Empty;
+    private string _markingRestrictions = string.Empty;
+    private string _markingManagedLabel = string.Empty;
+    private string _markingSpriteSummary = string.Empty;
+    private string _markingFile = string.Empty;
+    private bool _markingIsManaged;
     private PrototypeRecord? _selectedPrototype;
     private CategoryFilter? _selectedCategory;
     private AssetReferenceViewModel? _selectedAsset;
@@ -54,12 +64,15 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     private bool _variantCopyTextures;
     private string _linterOutput = string.Empty;
     private string _resultSummary = "Load a workspace to begin.";
+    private EntityPreviewViewModel? _entityPreview;
     private string _editorName = string.Empty;
     private string _editorCommand = string.Empty;
     private string _backupDirectorySetting = string.Empty;
     private bool _backupsEnabled;
     private bool _advancedUserMode;
     private bool _copyTexturesByDefault;
+    private bool _managedOnly;
+    private string _managedSummary = string.Empty;
     private int _selectionVersion;
     private Task _selectionTask = Task.CompletedTask;
 
@@ -87,6 +100,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
             new CategoryFilter("Projectiles", PrototypeCategory.Projectile),
             new CategoryFilter("Items", PrototypeCategory.Item),
             new CategoryFilter("Other", PrototypeCategory.Other),
+            new CategoryFilter("Markings", null, isMarkings: true),
         };
         SelectedCategory = Categories[1]; // clothing-first default
 
@@ -105,6 +119,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         OpenSourceFolderCommand = new RelayCommand(OpenSourceFolder);
         RunLinterCommand = new AsyncRelayCommand(RunLinterAsync);
         SaveSettingsCommand = new RelayCommand(SaveSettings);
+        CloneSelectedMarkingCommand = new AsyncRelayCommand(CloneSelectedMarkingAsync);
     }
 
     public IReadOnlyList<CategoryFilter> Categories { get; }
@@ -126,6 +141,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     public RelayCommand OpenSourceFolderCommand { get; }
     public AsyncRelayCommand RunLinterCommand { get; }
     public RelayCommand SaveSettingsCommand { get; }
+    public AsyncRelayCommand CloneSelectedMarkingCommand { get; }
 
     public string WorkspacePath
     {
@@ -177,6 +193,50 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         private set => SetProperty(ref _filteredPrototypes, value);
     }
 
+    public IReadOnlyList<MarkingRecord> FilteredMarkings
+    {
+        get => _filteredMarkings;
+        private set => SetProperty(ref _filteredMarkings, value);
+    }
+
+    public MarkingRecord? SelectedMarking
+    {
+        get => _selectedMarking;
+        set
+        {
+            if (!SetProperty(ref _selectedMarking, value))
+                return;
+
+            MarkingId = value?.Id ?? string.Empty;
+            MarkingCategory = value?.Category ?? string.Empty;
+            MarkingBodyPart = value?.BodyPart ?? string.Empty;
+            MarkingRestrictions = value?.RestrictionsLabel ?? string.Empty;
+            MarkingIsManaged = value?.IsManaged == true;
+            MarkingManagedLabel = value?.ManagedLabel ?? string.Empty;
+            MarkingSpriteSummary = value == null
+                ? string.Empty
+                : string.Join("\n", value.Sprites.Select(sprite => $"{sprite.State} · {sprite.RsiPath}"));
+            MarkingFile = value?.RelativePath ?? string.Empty;
+            OnPropertyChanged(nameof(CanDeleteSelectedMarking));
+            if (value != null)
+                StatusText = $"Selected marking {value.Id}.";
+        }
+    }
+
+    public string ListTitle => IsMarkingView ? "Markings" : "Prototypes";
+    public bool IsMarkingView => SelectedCategory?.IsMarkings == true;
+    public bool IsEntityView => !IsMarkingView;
+    public bool HasNoMarkingResults => IsMarkingView && _scan != null && FilteredMarkings.Count == 0;
+
+    public string MarkingId { get => _markingId; private set => SetProperty(ref _markingId, value); }
+    public string MarkingCategory { get => _markingCategory; private set => SetProperty(ref _markingCategory, value); }
+    public string MarkingBodyPart { get => _markingBodyPart; private set => SetProperty(ref _markingBodyPart, value); }
+    public string MarkingRestrictions { get => _markingRestrictions; private set => SetProperty(ref _markingRestrictions, value); }
+    public bool MarkingIsManaged { get => _markingIsManaged; private set => SetProperty(ref _markingIsManaged, value); }
+    public string MarkingManagedLabel { get => _markingManagedLabel; private set => SetProperty(ref _markingManagedLabel, value); }
+    public string MarkingSpriteSummary { get => _markingSpriteSummary; private set => SetProperty(ref _markingSpriteSummary, value); }
+    public string MarkingFile { get => _markingFile; private set => SetProperty(ref _markingFile, value); }
+
     public PrototypeRecord? SelectedPrototype
     {
         get => _selectedPrototype;
@@ -184,6 +244,8 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         {
             if (SetProperty(ref _selectedPrototype, value))
             {
+                OnPropertyChanged(nameof(CanDeleteSelected));
+                _entityPreview?.SetEntity(value);
                 NotifyEditPermissions();
                 _selectionTask = LoadSelectedAsync(value);
             }
@@ -254,8 +316,29 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         set => SetProperty(ref _copyTexturesByDefault, value);
     }
 
+    public bool ManagedOnly
+    {
+        get => _managedOnly;
+        set
+        {
+            if (!SetProperty(ref _managedOnly, value))
+                return;
+
+            RefreshCategoryCounts();
+            ApplyFilter();
+        }
+    }
+
+    public string ManagedSummary
+    {
+        get => _managedSummary;
+        private set => SetProperty(ref _managedSummary, value);
+    }
+
     public bool CanEditSelected => SelectedPrototype != null &&
                                    (_settings.AdvancedUserMode || SelectedPrototype.IsManaged);
+    public bool CanDeleteSelected => SelectedPrototype?.IsManaged == true;
+    public bool CanDeleteSelectedMarking => SelectedMarking?.IsManaged == true;
 
     public bool IsSelectedReadOnly => !CanEditSelected;
 
@@ -266,6 +349,13 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         : string.Empty;
 
     public string SettingsPath => _settingsService.SettingsPath;
+
+    public WorkspaceInfo? Workspace => _workspace;
+    public PrototypeScanResult? Scan => _scan;
+    public bool CanOpenMarkingEditor => _workspace != null && _scan != null;
+    public bool CanOpenPaperworkEditor => _workspace != null && _scan != null;
+    public EntityPreviewViewModel? EntityPreview => _entityPreview;
+    public string? BackupDirectoryPath => BackupDirectory;
 
     public string DetailName { get => _detailName; private set => SetProperty(ref _detailName, value); }
     public string DetailId { get => _detailId; private set => SetProperty(ref _detailId, value); }
@@ -322,6 +412,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         }
 
         _workspace = workspace;
+        OnPropertyChanged(nameof(Workspace));
         WorkspacePath = workspace.RootPath;
         _settings.LastWorkspace = workspace.RootPath;
         _settingsService.Save(_settings);
@@ -353,14 +444,16 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
             var workspace = _workspace;
             var scan = await Task.Run(() => PrototypeScanner.Scan(workspace, progress));
             _scan = scan;
+            OnPropertyChanged(nameof(Scan));
+            OnPropertyChanged(nameof(CanOpenMarkingEditor));
+            OnPropertyChanged(nameof(CanOpenPaperworkEditor));
+            _entityPreview?.Dispose();
+            _entityPreview = new EntityPreviewViewModel(workspace, scan);
+            OnPropertyChanged(nameof(EntityPreview));
             _inheritance = new InheritanceResolver(scan);
             _all = scan.Records;
-            foreach (var filter in Categories)
-            {
-                filter.Count = filter.Category is { } category
-                    ? scan.Records.Count(record => record.Category == category)
-                    : scan.Records.Count;
-            }
+            RefreshCategoryCounts();
+            ManagedSummary = $"{scan.Records.Count(record => record.IsManaged) + scan.Markings.Count(marking => marking.IsManaged):N0} managed";
 
             ApplyFilter();
 
@@ -393,9 +486,44 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
 
     private void ApplyFilter()
     {
+        OnPropertyChanged(nameof(IsMarkingView));
+        OnPropertyChanged(nameof(IsEntityView));
+        OnPropertyChanged(nameof(ListTitle));
+
+        if (IsMarkingView)
+        {
+            IEnumerable<MarkingRecord> markingQuery = _scan?.Markings ?? Array.Empty<MarkingRecord>();
+            if (ManagedOnly)
+                markingQuery = markingQuery.Where(marking => marking.IsManaged);
+            if (!string.IsNullOrWhiteSpace(SearchText))
+            {
+                var search = SearchText.Trim();
+                markingQuery = markingQuery.Where(marking =>
+                    marking.Id.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                    marking.Category.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                    marking.BodyPart.Contains(search, StringComparison.OrdinalIgnoreCase));
+            }
+
+            FilteredMarkings = markingQuery
+                .OrderBy(marking => marking.Id, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            ResultSummary = _scan == null
+                ? "No markings loaded."
+                : $"{FilteredMarkings.Count:N0} shown · {_scan.Markings.Count:N0} markings" +
+                  (ManagedOnly ? " · managed only" : string.Empty);
+            OnPropertyChanged(nameof(HasNoMarkingResults));
+
+            if (SelectedMarking == null || !FilteredMarkings.Contains(SelectedMarking))
+                SelectedMarking = FilteredMarkings.FirstOrDefault();
+            return;
+        }
+
         IEnumerable<PrototypeRecord> query = _all;
         if (SelectedCategory?.Category is { } category)
             query = query.Where(record => record.Category == category);
+
+        if (ManagedOnly)
+            query = query.Where(record => record.IsManaged);
 
         if (!string.IsNullOrWhiteSpace(SearchText))
         {
@@ -415,8 +543,10 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
 
         ResultSummary = _all.Count == 0
             ? "No prototypes loaded."
-            : $"{FilteredPrototypes.Count:N0} shown · {_all.Count:N0} total";
+            : $"{FilteredPrototypes.Count:N0} shown · {_all.Count:N0} total" +
+              (ManagedOnly ? " · managed only" : string.Empty);
         OnPropertyChanged(nameof(HasNoResults));
+        OnPropertyChanged(nameof(HasNoMarkingResults));
 
         if (SelectedPrototype != null && !FilteredPrototypes.Contains(SelectedPrototype))
             SelectedPrototype = FilteredPrototypes.FirstOrDefault();
@@ -908,6 +1038,149 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         return string.Empty;
     }
 
+    public async Task DeleteSelectedPrototypeAsync()
+    {
+        if (_workspace == null || !CanDeleteSelected || SelectedPrototype == null)
+            return;
+
+        var record = SelectedPrototype;
+        IsBusy = true;
+        try
+        {
+            var service = new ManagedDeleteService(_workspace);
+            var result = await Task.Run(() => service.DeleteEntity(record, BackupDirectory));
+            if (!result.Ok)
+            {
+                StatusText = result.Error ?? "Could not delete the prototype.";
+                return;
+            }
+
+            StatusText = $"Deleted {record.Id}" +
+                         (result.FileDeleted ? " and removed its empty file." : ".");
+            await ScanCoreAsync(null);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    public async Task DeleteSelectedMarkingAsync()
+    {
+        if (_workspace == null || !CanDeleteSelectedMarking || SelectedMarking == null)
+            return;
+
+        var record = SelectedMarking;
+        IsBusy = true;
+        try
+        {
+            var service = new ManagedDeleteService(_workspace);
+            var result = await Task.Run(() => service.DeleteMarking(record, BackupDirectory));
+            if (!result.Ok)
+            {
+                StatusText = result.Error ?? "Could not delete the marking.";
+                return;
+            }
+
+            StatusText = $"Deleted marking {record.Id}" +
+                         (result.FileDeleted ? " and removed its empty file." : ".");
+            await ScanCoreAsync(null);
+            SelectedCategory = Categories.First(category => category.IsMarkings);
+            SelectedMarking = FilteredMarkings.FirstOrDefault();
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    public PaperworkEditorViewModel? CreatePaperworkEditor()
+    {
+        if (_workspace == null || _scan == null)
+            return null;
+
+        return new PaperworkEditorViewModel(
+            _workspace,
+            _scan,
+            EditorLauncher,
+            BackupDirectory,
+            AdvancedUserMode);
+    }
+
+    public MarkingEditorViewModel? CreateMarkingEditor(MarkingRecord? selected = null)
+    {
+        if (_workspace == null || _scan == null)
+            return null;
+
+        var viewModel = new MarkingEditorViewModel(
+            _workspace,
+            _scan,
+            EditorLauncher,
+            BackupDirectory,
+            AdvancedUserMode);
+
+        if (selected != null)
+        {
+            var category = viewModel.Categories.FirstOrDefault(filter =>
+                string.Equals(filter.Category, selected.Category, StringComparison.OrdinalIgnoreCase));
+            if (category != null)
+                viewModel.SelectedCategory = category;
+            viewModel.SelectedMarking = viewModel.FilteredMarkings.FirstOrDefault(marking => marking.Id == selected.Id) ?? selected;
+        }
+
+        return viewModel;
+    }
+
+    public async Task CloneSelectedMarkingAsync()
+    {
+        if (_workspace == null || _scan == null || SelectedMarking == null)
+            return;
+
+        var source = SelectedMarking;
+        var baseId = source.Id + "Variant";
+        var id = baseId;
+        var suffix = 2;
+        while (_scan.MarkingsById.ContainsKey(id))
+            id = baseId + suffix++;
+
+        var destination = $"Resources/Prototypes/_PS/Markings/Generated/{id}.yml";
+        IsBusy = true;
+        try
+        {
+            var service = new MarkingEditService(_workspace, _scan);
+            var result = await Task.Run(() => service.Clone(source, id, destination, BackupDirectory));
+            if (!result.Ok)
+            {
+                StatusText = result.Error ?? "Could not clone marking.";
+                return;
+            }
+
+            StatusText = $"Cloned {source.Id} as {id}.";
+            await ScanCoreAsync(null);
+            SelectedCategory = Categories.First(category => category.IsMarkings);
+            SelectedMarking = FilteredMarkings.FirstOrDefault(marking => marking.Id == id);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private void RefreshCategoryCounts()
+    {
+        if (_scan == null)
+            return;
+
+        foreach (var filter in Categories)
+        {
+            filter.Count = filter.IsMarkings
+                ? _scan.Markings.Count(marking => !ManagedOnly || marking.IsManaged)
+                : filter.Category is { } category
+                    ? _scan.Records.Count(record => record.Category == category && (!ManagedOnly || record.IsManaged))
+                    : _scan.Records.Count(record => !ManagedOnly || record.IsManaged);
+        }
+    }
+
     private void NotifyEditPermissions()
     {
         OnPropertyChanged(nameof(CanEditSelected));
@@ -978,5 +1251,6 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         DisposeAssets();
+        _entityPreview?.Dispose();
     }
 }

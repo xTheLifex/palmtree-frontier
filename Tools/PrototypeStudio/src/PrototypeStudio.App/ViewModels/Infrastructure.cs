@@ -90,14 +90,16 @@ public sealed class CategoryFilter : ObservableObject
 {
     private int _count;
 
-    public CategoryFilter(string name, PrototypeCategory? category)
+    public CategoryFilter(string name, PrototypeCategory? category, bool isMarkings = false)
     {
         Name = name;
         Category = category;
+        IsMarkings = isMarkings;
     }
 
     public string Name { get; }
     public PrototypeCategory? Category { get; }
+    public bool IsMarkings { get; }
 
     public int Count
     {

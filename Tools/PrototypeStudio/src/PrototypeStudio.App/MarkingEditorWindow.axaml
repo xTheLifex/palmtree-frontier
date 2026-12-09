@@ -1,0 +1,318 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:media="using:Avalonia.Media"
+        x:Class="PrototypeStudio.App.MarkingEditorWindow"
+        Title="Marking Editor — Prototype Studio"
+        Width="1450"
+        Height="920"
+        MinWidth="1100"
+        MinHeight="720"
+        WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border Grid.Row="0" Background="#11141C" BorderBrush="{DynamicResource AppBorderBrush}"
+            BorderThickness="0,0,0,1" Padding="20,12">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Border Width="38" Height="38" CornerRadius="10" Background="{DynamicResource AppAccentSoftBrush}"
+                  BorderBrush="#2F5A7D" BorderThickness="1">
+            <TextBlock Text="M" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AppAccentBrush}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel VerticalAlignment="Center" Spacing="1">
+            <TextBlock Text="Marking Editor" FontSize="17" FontWeight="Bold" />
+            <TextBlock Text="Prototype Studio · layered character preview" Classes="muted" FontSize="11" />
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
+          <StackPanel Spacing="1">
+            <TextBlock Text="SPECIES" Classes="kicker" />
+            <ComboBox ItemsSource="{Binding SpeciesOptions}" SelectedItem="{Binding SelectedSpecies}"
+                      MinWidth="150">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding DisplayName}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" ColumnDefinitions="190,350,*">
+      <Border Grid.Column="0" Background="#10131A" BorderBrush="{DynamicResource AppBorderBrush}"
+              BorderThickness="0,0,1,0" Padding="14,16">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Spacing="2" Margin="4,0,4,12">
+            <TextBlock Text="CATEGORIES" Classes="kicker" />
+            <TextBlock Text="Marking parts" Classes="muted" FontSize="11" />
+          </StackPanel>
+          <ListBox ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Grid ColumnDefinitions="*,Auto" Margin="9,7">
+                  <TextBlock Text="{Binding Name}" FontSize="12" VerticalAlignment="Center" />
+                  <Border Grid.Column="1" Classes="badge" Background="#1B2230" Padding="6,2">
+                    <TextBlock Text="{Binding CountDisplay}" Classes="badgeText"
+                               Foreground="{DynamicResource AppMutedBrush}" />
+                  </Border>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+
+      <Border Grid.Column="1" Background="{DynamicResource AppSurfaceBrush}"
+              BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,0,1,0" Padding="14,16">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Spacing="8">
+            <TextBlock Text="Markings" Classes="h2" />
+            <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                     Watermark="Search id, category, body part..." />
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <CheckBox Content="Compatible only" IsChecked="{Binding OnlyCompatible}" FontSize="11" />
+              <CheckBox Content="Show hidden" IsChecked="{Binding ShowHidden}" FontSize="11" />
+            </StackPanel>
+          </StackPanel>
+
+          <ListBox ItemsSource="{Binding FilteredMarkings}" SelectedItem="{Binding SelectedMarking}"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="0,10,0,0">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Border Margin="4,3" Padding="11,8" Background="Transparent">
+                  <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                    <TextBlock Text="{Binding Id}" FontWeight="SemiBold" FontSize="12"
+                               TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                    <Border Grid.Column="1" Classes="badge" Padding="6,2" VerticalAlignment="Top">
+                      <TextBlock Text="{Binding Category}" Classes="badgeText" FontSize="9" />
+                    </Border>
+                    <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="6" Margin="0,4,0,0">
+                      <TextBlock Text="{Binding BodyPart}" Classes="muted" FontSize="10" />
+                      <Border Classes="badge abstract" IsVisible="{Binding Hidden}" Padding="5,1">
+                        <TextBlock Text="hidden" FontSize="8" Foreground="{DynamicResource AppWarningBrush}" />
+                      </Border>
+                      <Border Classes="badge managed" IsVisible="{Binding IsManaged}" Padding="5,1">
+                        <TextBlock Text="managed" FontSize="8" Foreground="{DynamicResource AppSuccessBrush}" />
+                      </Border>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+
+      <Border Grid.Column="2" Padding="18,14">
+        <TabControl x:Name="MarkingTabs">
+          <TabItem Header="Preview">
+          <ScrollViewer>
+            <StackPanel Spacing="14">
+              <Border Classes="card">
+                <Grid ColumnDefinitions="330,*">
+                  <Border Background="#0A0C11" BorderBrush="{DynamicResource AppBorderBrush}"
+                          BorderThickness="1" CornerRadius="10" Width="320" Height="320"
+                          HorizontalAlignment="Left">
+                    <Image Source="{Binding Preview}" Stretch="Uniform" Margin="10"
+                           media:RenderOptions.BitmapInterpolationMode="None" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="18,0,0,0" Spacing="9">
+                    <TextBlock Text="CHARACTER PREVIEW" Classes="kicker" />
+                    <TextBlock Text="{Binding PreviewStatus}" Classes="muted" FontSize="11" />
+                    <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+                      <TextBlock Text="Direction" Classes="muted" VerticalAlignment="Center" />
+                      <ComboBox Grid.Column="1" ItemsSource="{Binding Directions}" SelectedItem="{Binding SelectedDirection}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate>
+                            <TextBlock Text="{Binding Name}" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <TextBlock Grid.Row="1" Text="Skin color" Classes="muted" VerticalAlignment="Center" />
+                      <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding SkinColor, UpdateSourceTrigger=PropertyChanged}" />
+                      <TextBlock Grid.Row="2" Text="Marking color" Classes="muted" VerticalAlignment="Center" />
+                      <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding MarkingColor, UpdateSourceTrigger=PropertyChanged}" />
+                    </Grid>
+                    <TextBlock Text="Use #RRGGBB or #RRGGBBAA. The preview composes base body layers plus the selected marking and any imported reference markings."
+                               Classes="muted" FontSize="10" TextWrapping="Wrap" />
+                    <Separator />
+                    <TextBlock Text="REFERENCE CHARACTER" Classes="kicker" />
+                    <TextBlock Text="Import a character .yml to use its species, skin tone, hair and non-genital/non-underwear markings as a reference. Clothes and genitals are ignored."
+                               Classes="muted" FontSize="10" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button Content="Import character .yml…" Classes="primary small" Click="ImportProfile_Click" />
+                      <Button Content="Clear" Classes="ghost small" Command="{Binding ClearReferenceCommand}"
+                              IsVisible="{Binding HasReference}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding ReferenceSummary}" Classes="success" FontSize="10" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <Border Classes="card">
+                <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="2">
+                      <TextBlock Text="{Binding MarkingId}" Classes="h2" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding MarkingDetails}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
+                      <Border Classes="badge managed" IsVisible="{Binding MarkingIsManaged}" Padding="6,2">
+                        <TextBlock Text="managed" FontSize="9" Foreground="{DynamicResource AppSuccessBrush}" />
+                      </Border>
+                      <Border Classes="badge managed" IsVisible="{Binding MarkingIsHidden}" Padding="6,2">
+                        <TextBlock Text="hidden" FontSize="9" Foreground="{DynamicResource AppWarningBrush}" />
+                      </Border>
+                    </StackPanel>
+                  </Grid>
+                  <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto" RowSpacing="5">
+                    <TextBlock Text="Category" Classes="muted" FontSize="11" />
+                    <TextBlock Grid.Column="1" Text="{Binding MarkingCategory}" FontSize="11" />
+                    <TextBlock Grid.Row="1" Text="Body part" Classes="muted" FontSize="11" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding MarkingBodyPart}" FontSize="11" />
+                  </Grid>
+                  <TextBlock Text="{Binding MarkingRestrictions}" Classes="muted" FontSize="10" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding MarkingManagedLabel}" Classes="success" FontSize="10"
+                             TextWrapping="Wrap" IsVisible="{Binding MarkingIsManaged}" />
+                  <Border Classes="lockBanner" IsVisible="{Binding ShowEditLock}" Margin="0,3,0,0">
+                    <StackPanel Spacing="2">
+                      <TextBlock Text="READ-ONLY MARKING" Classes="kicker"
+                                 Foreground="{DynamicResource AppWarningBrush}" />
+                      <TextBlock Text="{Binding EditLockMessage}" Classes="warning" FontSize="10" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Border>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Clone selected" Classes="primary small"
+                            Command="{Binding CloneSelectedCommand}" />
+                    <Button x:Name="DeleteMarkingButton" Content="Delete" Classes="danger small"
+                            IsVisible="{Binding CanDeleteSelected}" Click="DeleteMarking_Click" />
+                  </StackPanel>
+                  <TextBlock Text="{Binding DeleteStatus}" Classes="muted" FontSize="10" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Sprites and layers" Classes="h2" />
+                  <TextBlock Text="Each sprite is assigned to the marking body part unless a layering override exists. Select one to open it in the external editor."
+                             Classes="muted" FontSize="10" TextWrapping="Wrap" />
+                  <ListBox ItemsSource="{Binding SelectedSprites}" SelectedItem="{Binding SelectedSprite}"
+                           MaxHeight="220" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate>
+                        <Border Margin="3" Padding="9,7" Background="Transparent">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="2">
+                              <TextBlock Text="{Binding DisplayLabel}" FontWeight="SemiBold" FontSize="11"
+                                         TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{Binding RsiPath}" Classes="mono muted" FontSize="9"
+                                         TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{Binding Status}" Classes="muted"
+                                       FontSize="9" VerticalAlignment="Center" Margin="8,0,0,0" />
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                  <TextBlock Text="{Binding SelectedSprite.PngPath}" Classes="mono muted" FontSize="9"
+                             TextWrapping="Wrap" />
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Open PNG in editor" Classes="primary small"
+                            Command="{Binding OpenSelectedSpriteCommand}" />
+                    <Button Content="Open RSI folder" Classes="ghost small"
+                            Command="{Binding OpenRsiFolderCommand}" />
+                    <Button Content="Edit sprite…" Classes="ghost small" Click="EditSprite_Click" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+          </TabItem>
+          <TabItem Header="YAML / Author">
+            <ScrollViewer>
+              <StackPanel Spacing="14">
+                <Border Classes="lockBanner" IsVisible="{Binding ShowEditLock}">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="READ-ONLY MARKING" Classes="kicker"
+                               Foreground="{DynamicResource AppWarningBrush}" />
+                    <TextBlock Text="{Binding EditLockMessage}" Classes="warning" FontSize="10" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="card">
+                  <StackPanel Spacing="9">
+                    <TextBlock Text="Create a new marking" Classes="h2" />
+                    <TextBlock Text="Creates a marking prototype under Resources/Prototypes/_PS. The RSI and state must already exist; use the sprite list in the Preview tab to verify."
+                               Classes="muted" FontSize="10" TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
+                      <TextBlock Text="ID" Classes="muted" VerticalAlignment="Center" />
+                      <TextBox Grid.Column="1" Text="{Binding NewMarkingId, UpdateSourceTrigger=PropertyChanged}" />
+                      <TextBlock Grid.Row="1" Text="Category" Classes="muted" VerticalAlignment="Center" />
+                      <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding MarkingCategories}"
+                                SelectedItem="{Binding NewMarkingCategory}" />
+                      <TextBlock Grid.Row="2" Text="Body part" Classes="muted" VerticalAlignment="Center" />
+                      <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding MarkingBodyParts}"
+                                SelectedItem="{Binding NewMarkingBodyPart}" />
+                      <TextBlock Grid.Row="3" Text="RSI path" Classes="muted" VerticalAlignment="Center" />
+                      <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding NewMarkingRsiPath, UpdateSourceTrigger=PropertyChanged}" />
+                      <TextBlock Grid.Row="4" Text="State" Classes="muted" VerticalAlignment="Center" />
+                      <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding NewMarkingState, UpdateSourceTrigger=PropertyChanged}" />
+                      <TextBlock Grid.Row="5" Text="Species" Classes="muted" VerticalAlignment="Center" />
+                      <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding NewMarkingSpeciesRestrictions, UpdateSourceTrigger=PropertyChanged}"
+                               Watermark="Vulpkanin, Felinid (blank = all)" />
+                      <TextBlock Grid.Row="6" Text="Kinds" Classes="muted" VerticalAlignment="Center" />
+                      <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding NewMarkingKindAllowance, UpdateSourceTrigger=PropertyChanged}"
+                               Watermark="BasicHumanlike, BasicFurry" />
+                      <TextBlock Grid.Row="7" Text="YAML file" Classes="muted" VerticalAlignment="Center" />
+                      <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding NewMarkingDestination, UpdateSourceTrigger=PropertyChanged}" />
+                      <CheckBox Grid.Row="8" Grid.Column="1" Content="Hidden from the character editor"
+                                IsChecked="{Binding NewMarkingHidden}" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button Content="Create marking" Classes="primary"
+                              Command="{Binding CreateMarkingCommand}" />
+                      <Button Content="Load selected" Classes="ghost"
+                              Command="{Binding DuplicateSelectedCommand}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding NewMarkingStatus}" Classes="success" FontSize="11" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="card">
+                  <StackPanel Spacing="9">
+                    <TextBlock Text="Marking file YAML (whole file)" Classes="h2" />
+                    <TextBlock Text="{Binding MarkingYamlStatus}" Classes="muted" FontSize="10" />
+                    <TextBlock Text="This edits the full source file, including sibling markings. The file is validated before saving." Classes="muted" FontSize="10" TextWrapping="Wrap" />
+                    <Border Classes="surface" Padding="0">
+                      <TextBox Text="{Binding MarkingYamlText, UpdateSourceTrigger=PropertyChanged}"
+                               IsReadOnly="{Binding IsSelectedReadOnly}"
+                               AcceptsReturn="True" TextWrapping="Wrap" FontFamily="monospace" FontSize="11"
+                               Background="Transparent" BorderThickness="0" CornerRadius="10" Padding="12"
+                               MinHeight="280" />
+                    </Border>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button Content="Save marking YAML" Classes="primary"
+                              IsEnabled="{Binding CanEditSelected}" Command="{Binding SaveMarkingYamlCommand}" />
+                      <Button Content="Reload from disk" Classes="ghost" Command="{Binding ReloadMarkingYamlCommand}" />
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+        </TabControl>
+      </Border>
+    </Grid>
+
+    <Border Grid.Row="2" Background="#0B0D12" BorderBrush="{DynamicResource AppBorderBrush}"
+            BorderThickness="0,1,0,0" Padding="18,8">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Border Classes="statusDot" Margin="0,0,8,0" />
+        <TextBlock Grid.Column="1" Text="{Binding PreviewStatus}" Classes="muted" FontSize="11" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2" Text="{Binding ReferenceSummary}" Classes="muted" FontSize="10" VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

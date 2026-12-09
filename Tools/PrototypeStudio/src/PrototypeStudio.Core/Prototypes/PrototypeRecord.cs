@@ -63,4 +63,11 @@ public sealed class PrototypeScanResult
     public required IReadOnlyList<DuplicatePrototype> Duplicates { get; init; }
     public required IReadOnlyList<string> Warnings { get; init; }
     public required TimeSpan Elapsed { get; init; }
+
+    public required IReadOnlyList<MarkingRecord> Markings { get; init; }
+    public required IReadOnlyDictionary<string, MarkingRecord> MarkingsById { get; init; }
+    public required IReadOnlyList<SpeciesRecord> Species { get; init; }
+    public required IReadOnlyDictionary<string, SpeciesRecord> SpeciesById { get; init; }
+    public required IReadOnlyDictionary<string, SpeciesBaseSpritesRecord> SpeciesBaseSprites { get; init; }
+    public required IReadOnlyDictionary<string, HumanoidBaseSpriteRecord> HumanoidBaseSprites { get; init; }
 }

@@ -1,0 +1,22 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PrototypeStudio.App.ConfirmDeleteWindow"
+        Title="Delete managed content?"
+        Width="520"
+        Height="240"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="20">
+    <StackPanel Grid.Row="0" Spacing="5">
+      <TextBlock Text="DELETE MANAGED CONTENT" Classes="kicker"
+                 Foreground="{DynamicResource AppDangerBrush}" />
+      <TextBlock x:Name="MessageText" TextWrapping="Wrap" FontSize="12" />
+    </StackPanel>
+    <TextBlock Grid.Row="1" Text="A backup is created first. If the managed block is the only prototype in its file, the file is removed. Textures and RSIs are left untouched."
+               Classes="muted" FontSize="10" TextWrapping="Wrap" VerticalAlignment="Center" />
+    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="Cancel" Classes="ghost" Click="Cancel_Click" />
+      <Button Content="Delete" Classes="danger" Click="Delete_Click" />
+    </StackPanel>
+  </Grid>
+</Window>
