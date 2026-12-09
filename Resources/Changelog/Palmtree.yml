@@ -2465,3 +2465,21 @@ Entries:
   time: '2026-12-03T22:12:22.0000000+00:00'
   url: >-
     https://github.com/xTheLifex/palmtree-frontier/commit/232b1f584cc51709ff15afec7770a43ecf9f899a
+- author: xTheLifex
+  changes:
+    - type: Tweak
+      message: Butts now have eight size levels instead of four.
+  id: 90171
+  time: '2026-12-09T03:05:12.0000000+00:00'
+  url: >-
+    https://github.com/xTheLifex/palmtree-frontier/commit/789419fd7eaf99a0921debe7e927951644f7051d
+- author: xTheLifex
+  changes:
+    - type: Add
+      message: Added the Clear Throat emote with male and female voice clips.
+    - type: Add
+      message: In-character speech now supports +bold+ and |italic| formatting.
+  id: 90172
+  time: '2026-12-09T03:42:32.0000000+00:00'
+  url: >-
+    https://github.com/xTheLifex/palmtree-frontier/commit/9597d1253069416c04a502adb6d730c8f7779c77
