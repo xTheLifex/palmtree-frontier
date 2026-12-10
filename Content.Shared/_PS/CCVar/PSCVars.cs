@@ -151,6 +151,12 @@ public sealed partial class PSCVars
             CVar.SERVERONLY,
             "Pitch variation applied to emote sounds. 0 disables it.");
 
+    /// <summary>
+    /// Palmtree: enables +bold+ and |italic| formatting in IC speech.
+    /// </summary>
+    public static readonly CVarDef<bool> ChatFormatting =
+        CVarDef.Create("ps.chat.formatting", true, CVar.SERVER);
+
     /*
      *  Client
      */
@@ -169,6 +175,12 @@ public sealed partial class PSCVars
     /// </summary>
     public static readonly CVarDef<float> JukeboxVolume =
         CVarDef.Create("ps.audio.jukebox_volume", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Palmtree: plays the subtle-chat notification sound, ported from Coyote/Floof.
+    /// </summary>
+    public static readonly CVarDef<bool> SubtleSoundEnabled =
+        CVarDef.Create("ps.audio.subtle_sound_enabled", false, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     /// <summary>
     /// Palmtree: maximum strength written by the Bloom slider. The slider maps 0-100% onto

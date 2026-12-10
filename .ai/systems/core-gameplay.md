@@ -79,7 +79,8 @@
   `Content.Server/Chat/Commands/Subtle*Command.cs`.
 - Subtle chat is also selectable in the chat box (`ChatSelectChannel.Subtle`/`SubtleLOOC`, prefixes
   `-` and `=`, focus keybinds `FocusSubtle`/`FocusSubtleLOOCWindow`) and can play a notification
-  sound (`CCVars.SubtleSoundEnabled`, Audio options tab) driven by `ChatMessage.IsSubtle`.
+  sound (`PSCVars.SubtleSoundEnabled`, `ps.audio.subtle_sound_enabled`, Audio options tab) driven
+  by `ChatMessage.IsSubtle`.
 - Ported species add speech sounds/verbs/typing indicators (Rodentia, Tajaran).
 
 ## Lighting/storage/misc

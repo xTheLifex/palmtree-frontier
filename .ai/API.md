@@ -82,3 +82,9 @@
 | `game.map` / `game.map_pool` | `Frontier` / `NFMapPool` | `CCVars.Game.cs` |
 | `audio.lobby_music_collection` | `PSLobbyMusic` | `CCVars.Audio.cs` (Palmtree change) |
 | `accessibility.*censor_nudity` | false | `CCVars.Accessibility.cs` (undergarment censor path) |
+| `ps.chat.formatting` | true | `Content.Shared/_PS/CCVar/PSCVars.cs` (IC +bold+ / \|italic\|) |
+| `ps.chat.emote_pitch_variation` | 0.005 | `Content.Shared/_PS/CCVar/PSCVars.cs` |
+| `ps.audio.subtle_sound_enabled` | false | `Content.Shared/_PS/CCVar/PSCVars.cs` |
+
+New Palmtree-specific CVars belong in `PSCVars` and use the `ps.` namespace; do not add them to
+upstream `CCVars` files.

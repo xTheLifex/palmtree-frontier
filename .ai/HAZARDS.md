@@ -996,7 +996,7 @@ so these fail only in CI:
 - **Radio degradation operates on plain text.** `RadioMessageDataHolder.Message` is plain text;
   `MangleMessage` would otherwise drop or replace `[bold]`/`[italic]` tags. Degraded radio may lose
   formatting, which is acceptable.
-- **Server kill switch:** `ic.chat_formatting` (default true). `ChatSystem.ParseChatFormatting`
+- **Server kill switch:** `ps.chat.formatting` (default true). `ChatSystem.ParseChatFormatting`
   bypasses the parser and escapes the input when disabled.
 - Tests live in `Content.Tests/Shared/Chat/ChatFormattingTest.cs`; add cases for every new delimiter
   or boundary rule.

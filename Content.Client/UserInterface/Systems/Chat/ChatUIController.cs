@@ -17,6 +17,7 @@ using Content.Client.UserInterface.Systems.Chat.Widgets;
 using Content.Client.UserInterface.Systems.Gameplay;
 using Content.Shared.Administration;
 using Content.Shared.CCVar;
+using Content.Shared._PS.CCVar; // Palmtree
 using Content.Shared.Chat;
 using Content.Shared.Damage.ForceSay;
 using Content.Shared.Decals;
@@ -201,7 +202,7 @@ public sealed partial class ChatUIController : UIController
         SubscribeNetworkEvent<DamageForceSayEvent>(OnDamageForceSay);
         _config.OnValueChanged(CCVars.ChatEnableColorName, (value) => { _chatNameColorsEnabled = value; });
         _chatNameColorsEnabled = _config.GetCVar(CCVars.ChatEnableColorName);
-        _config.OnValueChanged(CCVars.SubtleSoundEnabled, (value) => { _subtleSoundEnabled = value; }, true); // Palmtree/Floof
+        _config.OnValueChanged(PSCVars.SubtleSoundEnabled, (value) => { _subtleSoundEnabled = value; }, true); // Palmtree/Floof
 
         _speechBubbleRoot = new LayoutContainer();
 

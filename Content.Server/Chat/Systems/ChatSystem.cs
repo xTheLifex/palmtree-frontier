@@ -11,6 +11,7 @@ using Content.Server.Station.Systems;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Administration;
 using Content.Shared.CCVar;
+using Content.Shared._PS.CCVar; // Palmtree
 using Content.Shared.Chat;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Database;
@@ -896,7 +897,7 @@ public sealed partial class ChatSystem : SharedChatSystem
     /// </summary>
     public FormattedChatText ParseChatFormatting(string message)
     {
-        if (!_configurationManager.GetCVar(CCVars.ChatFormattingEnabled))
+        if (!_configurationManager.GetCVar(PSCVars.ChatFormatting))
             return FormattedChatText.FromPlain(message);
 
         return ChatFormatting.Parse(message);
