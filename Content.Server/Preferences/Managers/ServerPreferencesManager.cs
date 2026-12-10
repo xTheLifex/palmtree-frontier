@@ -11,6 +11,7 @@ using Content.Shared.Construction.Prototypes;
 using Content.Shared.Preferences;
 using Robust.Server.Player;
 using Robust.Shared.Configuration;
+using Robust.Shared.Enums;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -52,6 +53,97 @@ namespace Content.Server.Preferences.Managers
             _netManager.RegisterNetMessage<MsgUpdateConstructionFavorites>(HandleUpdateConstructionFavoritesMessage);
             _netManager.RegisterNetMessage<MsgUpdateNsfwConsent>(HandleUpdateNsfwConsentMessage); // Palmtree
             _sawmill = _log.GetSawmill("prefs");
+
+            // Palmtree: push slot-limit changes to connected clients instead of waiting for a reconnect.
+            _cfg.OnValueChanged(CCVars.GameMaxCharacterSlots, OnMaxCharacterSlotsChanged);
+        }
+
+        /// <summary>
+        /// Palmtree: keeps the selected character inside the configured slot limit. Characters above the
+        /// limit stay saved, but they can no longer be selected or edited.
+        /// </summary>
+        private PlayerPreferences NormalizeSelectedCharacter(PlayerPreferences prefs)
+        {
+            var selected = prefs.SelectedCharacterIndex;
+            if (selected >= 0 &&
+                selected < MaxCharacterSlots &&
+                prefs.Characters.ContainsKey(selected))
+            {
+                return prefs;
+            }
+
+            var fallback = prefs.Characters.Keys
+                .Where(slot => slot >= 0 && slot < MaxCharacterSlots)
+                .OrderBy(slot => slot)
+                .DefaultIfEmpty(-1)
+                .First();
+
+            if (fallback < 0)
+                return prefs;
+
+            return new PlayerPreferences(prefs.Characters, fallback, prefs.AdminOOCColor, prefs.ConstructionFavorites, prefs.NsfwConsent);
+        }
+
+        private async Task<PlayerPreferences> NormalizeSelectedCharacterAsync(NetUserId userId, PlayerPreferences prefs, bool store)
+        {
+            var normalized = NormalizeSelectedCharacter(prefs);
+
+            if (store && normalized.SelectedCharacterIndex != prefs.SelectedCharacterIndex)
+                await _db.SaveSelectedCharacterIndexAsync(userId, normalized.SelectedCharacterIndex);
+
+            return normalized;
+        }
+
+        private void SendPreferencesAndSettings(ICommonSession session, PlayerPreferences prefs)
+        {
+            var msg = new MsgPreferencesAndSettings
+            {
+                Preferences = prefs,
+                Settings = new GameSettings
+                {
+                    MaxCharacterSlots = MaxCharacterSlots
+                }
+            };
+
+            _netManager.ServerSendMessage(msg, session.Channel);
+        }
+
+        // Palmtree: update lobby UIs that are already connected when the slot limit changes.
+        private async void OnMaxCharacterSlotsChanged(int _)
+        {
+            try
+            {
+                foreach (var session in _playerManager.Sessions.ToArray())
+                {
+                    if (session.Status == SessionStatus.Disconnected)
+                        continue;
+
+                    if (!_cachedPlayerPrefs.TryGetValue(session.UserId, out var prefsData) ||
+                        !prefsData.PrefsLoaded ||
+                        prefsData.Prefs == null)
+                    {
+                        continue;
+                    }
+
+                    var prefs = prefsData.Prefs;
+                    var normalized = NormalizeSelectedCharacter(prefs);
+
+                    if (normalized.SelectedCharacterIndex != prefs.SelectedCharacterIndex)
+                    {
+                        prefsData.Prefs = normalized;
+
+                        if (ShouldStorePrefs(session.Channel.AuthType))
+                            await _db.SaveSelectedCharacterIndexAsync(session.UserId, normalized.SelectedCharacterIndex);
+                    }
+
+                    if (session.Status != SessionStatus.Disconnected)
+                        SendPreferencesAndSettings(session, normalized);
+                }
+            }
+            catch (Exception e)
+            {
+                _sawmill.Error($"Failed to apply the character slot limit change: {e}");
+            }
         }
 
         private async void HandleSelectCharacterMessage(MsgSelectCharacter message)
@@ -174,27 +266,35 @@ namespace Content.Server.Preferences.Managers
                 return;
             }
 
-            if (slot < 0 || slot >= MaxCharacterSlots)
+            if (slot < 0)
             {
                 return;
             }
 
             var curPrefs = prefsData.Prefs!;
 
+            // Palmtree: allow deleting characters above the slot limit so players can clean them up.
+            if (!curPrefs.Characters.ContainsKey(slot))
+                return;
+
             // If they try to delete the slot they have selected then we switch to another one.
             // Of course, that's only if they HAVE another slot.
             int? nextSlot = null;
             if (curPrefs.SelectedCharacterIndex == slot)
             {
-                // That ! on the end is because Rider doesn't like .NET 5.
-                var (ns, profile) = curPrefs.Characters.FirstOrDefault(p => p.Key != message.Slot)!;
-                if (profile == null)
+                // Palmtree: prefer a valid slot when possible, then fall back to an over-limit one.
+                nextSlot = curPrefs.Characters.Keys
+                    .Where(key => key != slot)
+                    .OrderBy(key => key >= MaxCharacterSlots)
+                    .ThenBy(key => key)
+                    .Cast<int?>()
+                    .FirstOrDefault();
+
+                if (nextSlot == null)
                 {
                     // Only slot left, can't delete.
                     return;
                 }
-
-                nextSlot = ns;
             }
 
             var arr = new Dictionary<int, ICharacterProfile>(curPrefs.Characters);
@@ -276,16 +376,7 @@ namespace Content.Server.Preferences.Managers
 
             // Push the new value; ClientPreferencesManager mirrors it into the client-side
             // gate (render/UI) and the interaction panel reacts on its own.
-            var msg = new MsgPreferencesAndSettings
-            {
-                Preferences = prefsData.Prefs,
-                Settings = new GameSettings
-                {
-                    MaxCharacterSlots = MaxCharacterSlots
-                }
-            };
-
-            _netManager.ServerSendMessage(msg, session.Channel);
+            SendPreferencesAndSettings(session, prefsData.Prefs!);
             return true;
         }
 
@@ -350,7 +441,7 @@ namespace Content.Server.Preferences.Managers
                 async Task LoadPrefs()
                 {
                     var prefs = await GetOrCreatePreferencesAsync(session.UserId, cancel);
-                    prefsData.Prefs = prefs;
+                    prefsData.Prefs = await NormalizeSelectedCharacterAsync(session.UserId, prefs, true);
                 }
             }
         }
@@ -363,16 +454,11 @@ namespace Content.Server.Preferences.Managers
             var prefsData = _cachedPlayerPrefs[session.UserId];
             DebugTools.Assert(prefsData.Prefs != null);
             prefsData.Prefs = SanitizePreferences(session, prefsData.Prefs, _dependencies);
+            prefsData.Prefs = NormalizeSelectedCharacter(prefsData.Prefs);
 
             prefsData.PrefsLoaded = true;
 
-            var msg = new MsgPreferencesAndSettings();
-            msg.Preferences = prefsData.Prefs;
-            msg.Settings = new GameSettings
-            {
-                MaxCharacterSlots = MaxCharacterSlots
-            };
-            _netManager.ServerSendMessage(msg, session.Channel);
+            SendPreferencesAndSettings(session, prefsData.Prefs);
 
             // Frontier: notify other entities that your player data is loaded.
             if (session.AttachedEntity != null)
@@ -464,19 +550,12 @@ namespace Content.Server.Preferences.Managers
 
                 if (prefs != null)
                 {
+                    prefs = await NormalizeSelectedCharacterAsync(session.UserId, prefs,
+                        ShouldStorePrefs(session.Channel.AuthType));
                     prefsData.Prefs = prefs;
                     prefsData.PrefsLoaded = true;
 
-                    var msg = new MsgPreferencesAndSettings
-                    {
-                        Preferences = prefs,
-                        Settings = new GameSettings
-                        {
-                            MaxCharacterSlots = MaxCharacterSlots
-                        }
-                    };
-
-                    _netManager.ServerSendMessage(msg, session.Channel);
+                    SendPreferencesAndSettings(session, prefs);
                 }
             }
         }

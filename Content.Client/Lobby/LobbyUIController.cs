@@ -164,9 +164,26 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         RefreshLobbyPreview();
         var (characterGui, profileEditor) = EnsureGui();
         characterGui.ReloadCharacterPickers();
+
+        // Palmtree: never open the editor on a character saved above the server slot limit.
+        if (IsSelectedCharacterOverLimit())
+        {
+            profileEditor.SetProfile(null, null);
+            return;
+        }
+
         profileEditor.SetProfile(
             (HumanoidCharacterProfile?) _preferencesManager.Preferences?.SelectedCharacter,
             _preferencesManager.Preferences?.SelectedCharacterIndex);
+    }
+
+    private bool IsSelectedCharacterOverLimit()
+    {
+        if (_preferencesManager.Settings is not { } settings)
+            return false;
+
+        var selectedSlot = _preferencesManager.Preferences?.SelectedCharacterIndex;
+        return selectedSlot != null && selectedSlot >= settings.MaxCharacterSlots;
     }
 
     /// <summary>
@@ -176,6 +193,15 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
     {
         if (PreviewPanel == null)
             return;
+
+        // Palmtree: don't preview a character that is outside the server slot limit.
+        if (IsSelectedCharacterOverLimit())
+        {
+            PreviewPanel.SetSprite(EntityUid.Invalid);
+            PreviewPanel.SetSummaryText(string.Empty);
+            PreviewPanel.SetBankBalanceText(string.Empty);
+            return;
+        }
 
         // Get selected character, load it, then set it
         var character = _preferencesManager.Preferences?.SelectedCharacter;

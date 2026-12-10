@@ -82,15 +82,21 @@ namespace Content.Client.Lobby.UI
                 return;
             }
 
+            var maxCharacterSlots = _preferencesManager.Settings!.MaxCharacterSlots;
+
             _createNewCharacterButton.ToolTip =
                 Loc.GetString("character-setup-gui-create-new-character-button-tooltip",
-                    ("maxCharacters", _preferencesManager.Settings!.MaxCharacterSlots));
+                    ("maxCharacters", maxCharacterSlots));
 
             var selectedSlot = _preferencesManager.Preferences?.SelectedCharacterIndex;
 
             foreach (var (slot, character) in _preferencesManager.Preferences!.Characters)
             {
-                numberOfFullSlots++;
+                // Palmtree: characters left over from a higher slot limit stay visible but cannot be selected.
+                var overLimit = slot >= maxCharacterSlots;
+                if (!overLimit)
+                    numberOfFullSlots++;
+
                 var characterPickerButton = new CharacterPickerButton(_entManager,
                     _protomanager,
                     characterButtonsGroup,
@@ -99,10 +105,17 @@ namespace Content.Client.Lobby.UI
 
                 Characters.AddChild(characterPickerButton);
 
-                characterPickerButton.OnPressed += args =>
+                if (overLimit)
                 {
-                    SelectCharacter?.Invoke(slot);
-                };
+                    characterPickerButton.SetOverLimit(maxCharacterSlots);
+                }
+                else
+                {
+                    characterPickerButton.OnPressed += args =>
+                    {
+                        SelectCharacter?.Invoke(slot);
+                    };
+                }
 
                 characterPickerButton.OnDeletePressed += () =>
                 {
@@ -110,7 +123,8 @@ namespace Content.Client.Lobby.UI
                 };
             }
 
-            _createNewCharacterButton.Disabled = numberOfFullSlots >= _preferencesManager.Settings.MaxCharacterSlots;
+            // Palmtree: only slots inside the limit count towards the creation cap.
+            _createNewCharacterButton.Disabled = numberOfFullSlots >= maxCharacterSlots;
             Characters.AddChild(_createNewCharacterButton);
         }
     }

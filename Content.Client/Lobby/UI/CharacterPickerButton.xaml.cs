@@ -29,6 +29,20 @@ public sealed partial class CharacterPickerButton : ContainerButton
     /// </summary>
     public event Action? OnDeletePressed;
 
+    /// <summary>
+    /// Palmtree: marks a character saved in a slot above the server's limit. It stays visible so the
+    /// player can delete it, but cannot be selected or edited.
+    /// </summary>
+    public void SetOverLimit(int maxCharacterSlots)
+    {
+        Disabled = true;
+        ToolTip = Loc.GetString("character-setup-gui-character-picker-button-over-limit-tooltip",
+            ("maxCharacters", maxCharacterSlots));
+        DescriptionLabel.Text += "\n" + Loc.GetString(
+            "character-setup-gui-character-picker-button-over-limit-label",
+            ("maxCharacters", maxCharacterSlots));
+    }
+
     public CharacterPickerButton(
         IEntityManager entityManager,
         IPrototypeManager prototypeManager,

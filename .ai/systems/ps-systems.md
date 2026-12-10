@@ -343,6 +343,14 @@ feature.
 
 ## Character customization (2026-10)
 
+- **Over-limit character slots**: `game.maxcharacterslots` remains the source of truth. Characters
+  saved in slots at or above the current limit stay in the database and remain visible in
+  `CharacterSetupGui`, but their pickers are disabled (cannot be selected or edited) and they do not
+  count towards the create-new-character cap. They can still be deleted so players can clean up.
+  `ServerPreferencesManager.NormalizeSelectedCharacter` moves the selection to the lowest valid slot
+  on load/refresh; `OnMaxCharacterSlotsChanged` also re-sends `MsgPreferencesAndSettings` to connected
+  clients and repeats the normalization when the CVar changes. Covered by
+  `CharacterCreationTest.OverLimitCharacterTest`.
 - **Custom species name**: `HumanoidCharacterProfile.Customspeciesname` (DB column
   `customspeciesname`), `SpeciesPrototype.CustomName` (defaults to `true` here), editor
   `CCustomSpecieNameEdit` (`HumanoidProfileEditor`), used by `GetSpeciesRepresentation` (examine)
