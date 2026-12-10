@@ -2483,3 +2483,13 @@ Entries:
   time: '2026-12-09T03:42:32.0000000+00:00'
   url: >-
     https://github.com/xTheLifex/palmtree-frontier/commit/9597d1253069416c04a502adb6d730c8f7779c77
+- author: xTheLifex
+  changes:
+    - type: Fix
+      message: >-
+        Characters above the server slot limit are now disabled in character
+        setup instead of silently failing edits, and can still be deleted.
+  id: 90173
+  time: '2026-12-10T21:00:35.0000000+00:00'
+  url: >-
+    https://github.com/xTheLifex/palmtree-frontier/commit/9bf055ada7a183f5fe7bbc14b430297d80772c03
